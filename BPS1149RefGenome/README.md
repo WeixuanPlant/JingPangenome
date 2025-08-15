@@ -4,3 +4,18 @@
 ```
 sort -k2,2 -u all.wild.cotton.txt  > all.wild.cotton.sortuniq.txt
 ```
+
+#### selecting the 4-fold degenerated netural sites using degenotate
+```
+module load micromamba/1.4.2-7jjmfkf
+eval "$(micromamba shell hook --shell=bash)"
+
+#micromamba create --root-prefix /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ \
+#  -n degenotate_env \
+#  -c conda-forge -c bioconda \
+#  python=3.10 degenotate pysam networkx scipy
+
+micromamba activate /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/envs/degenotate_env
+
+degenotate.py -a BPS1149-1_genome.gene.gff3 -g BPS1149.genome.fa -x 4 -o degenotate-out/ --overwrite
+```
