@@ -1,4 +1,4 @@
-### From rawreads to final VCF
+### BPS1149 Reference Genome VCF sorting and population structure analysis
 
 #### Reads trimming
 ```
