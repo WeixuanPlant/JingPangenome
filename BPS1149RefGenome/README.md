@@ -5,7 +5,7 @@
 sort -k2,2 -u all.wild.cotton.txt  > all.wild.cotton.sortuniq.txt
 ```
 
-#### selecting the 4-fold degenerated netural sites using degenotate
+#### selecting the 4-fold degenerated netural sites using [degenotate](https://github.com/harvardinformatics/degenotate)
 ```
 module load micromamba/1.4.2-7jjmfkf
 eval "$(micromamba shell hook --shell=bash)"
