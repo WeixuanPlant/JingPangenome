@@ -21,4 +21,7 @@ degenotate.py -a BPS1149-1_genome.gene.gff3 -g BPS1149.genome.fa -x 4 -o degenot
 
 sort -k1,1 -k2,2n degeneracy-all-sites.bed > degeneracy-all-sites-sort.bed
 
+wc -l degeneracy-all-sites-sort.bed
+50943405 degeneracy-all-sites-sort.bed
+
 ```
