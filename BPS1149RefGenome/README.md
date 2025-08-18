@@ -30,3 +30,20 @@ sort -k1,1 -k2,2n degeneracy-all-sites.bed > degeneracy-all-sites-sort.bed
 ```
 
 There are intotal `50,943,404` 4-folded degenerated sites in BPS1149 reference genome. 
+
+#### This bit is only for ISU.TEX2094.v2 output
+First, convert the gtf format into gff format using [gtf2gff.pl](https://github.com/Gaius-Augustus/Augustus/blob/master/scripts/gtf2gff.pl)
+```
+perl gtf2gff.pl <AD1.TX2094.v2.gtf --out=AD1.TX2094.v2.gff3 --gff3 --includeStopInCDS
+```
+
+Counting degenotated sites:
+```
+degenotate.py -a AD1.TX2094.v2.gff3 -g AD1.TX2094.v2.fa -x 4 -o degenotate-out/ --overwrite
+sort -k1,1 -k2,2n degeneracy-all-sites.bed > degeneracy-all-sites-sort.bed
+
+>wc -l degeneracy-all-sites-sort.bed
+50943405 degeneracy-all-sites-sort.bed
+```
+
+There are intotal `50,943,404` 4-folded degenerated sites in BPS1149 reference genome. 
