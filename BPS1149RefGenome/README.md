@@ -23,7 +23,7 @@ micromamba activate /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/envs/d
 
 degenotate.py -a BPS1149-1_genome.gene.gff3 -g BPS1149.genome.fa -x 4 -o degenotate-out/ --overwrite
 
-sort -k1,1 -k2,2n degeneracy-all-sites.bed > degeneracy-all-sites-sort.bed
+awk '$5 == 4' degeneracy-all-sites.bed | sort -k1,1V -k2,2n > degeneracy-all-sites-sort.bed
 
 >wc -l degeneracy-all-sites-sort.bed
 50943405 degeneracy-all-sites-sort.bed
@@ -42,10 +42,12 @@ perl gtf2gff.pl <AD1.TX2094.v2.gtf --out=AD1.TX2094.v2.gff3 --gff3 --includeStop
 Counting degenotated sites:
 ```
 degenotate.py -a AD1.TX2094.v2.gff3 -g AD1.TX2094.v2.fa -x 4 -o degenotate-out/ --overwrite
-sort -k1,1 -k2,2n degeneracy-all-sites.bed > degeneracy-all-sites-sort.bed
+awk '$5 == 4' degeneracy-all-sites.bed | sort -k1,1V -k2,2n > degeneracy-all-sites-sort.bed
 
 >wc -l degeneracy-all-sites-sort.bed
-50943405 degeneracy-all-sites-sort.bed
+14848679 degeneracy-all-sites-sort.bed
 ```
 
-There are intotal `50,943,404` 4-folded degenerated sites in BPS1149 reference genome. 
+There are intotal `14,848,679` 4-folded degenerated sites in TEX2094 reference genome. 
+#
+
