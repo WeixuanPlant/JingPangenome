@@ -6,6 +6,9 @@
 5953cfdd1f5cfa30640d6dfa2a1b8423  BPS1149-1_genome.gene.gff3
 b4d88854b3c48ee34bbf9692f39d6510  BPS1149.genome.fa
 
+0041a3deba45e7478d878e4ed1b33735  final.joint.vcf.gz
+1bd8304def803c377443068a6cb9e5a3  final.joint.vcf.gz.tbi
+
 sort -k2,2 -u all.wild.cotton.txt  > all.wild.cotton.sortuniq.txt
 ```
 
