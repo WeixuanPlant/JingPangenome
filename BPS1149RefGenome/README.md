@@ -29,7 +29,7 @@ awk '$5 == 4' degeneracy-all-sites.bed | sort -k1,1V -k2,2n > degeneracy-all-sit
 50943405 degeneracy-all-sites-sort.bed
 ```
 
-There are intotal `50,943,404` 4-folded degenerated sites in BPS1149 reference genome. 
+There are intotal `50,943,404` 4-folded degenerated sites in BPS1149 reference genome. #This is because BPS1149 annotation has unfiltered 'high confident' vs 'low confident' gene sets. 
 #
 
 
@@ -50,4 +50,33 @@ awk '$5 == 4' degeneracy-all-sites.bed | sort -k1,1V -k2,2n > degeneracy-all-sit
 
 There are intotal `14,848,679` 4-folded degenerated sites in TEX2094 reference genome. 
 #
+
+
+#### Mergeing BPS1149 by chromosome and by sample
+First, `GatherVcfs` from 1140 samples
+```
+cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Joint_VCF
+
+module load picard/2.26.2-ufzi2of
+
+picard GatherVcfs \
+$(for vcf in *.vcf.gz; do echo -I "$vcf"; done) \
+-O n1140.AhDh.vcf.gz 
+```
+
+Combine n1140 samples with last n9 samples to make it to n1149 samples
+```
+ml vcftools bcftools
+
+bcftools merge --threads 10 \
+/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/00_interval/AD1_FL_n166/AD1_FL_n166.Dh_$seq.combined.vcf.gz \
+/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/00_interval/AD1_Yuan_n30/AD1_Yuan_n30.Dh_$seq.combined.vcf.gz \
+-Oz -o YUCFLAD2AD4_n392.Dh_$seq.combined.vcf.gz
+
+bcftools view YUCFLAD2AD4_n392.Ah_$seq.combined.vcf.gz --threads 10 \
+-m2 -M2 -q 0.001:minor -Oz -o YUCFLAD2AD4_n392.Ah_$seq.combined.bi.vcf.gz
+
+vcftools --vcf raw.g5mac3dp3.recode.vcf --missing-indv
+```
+
 
