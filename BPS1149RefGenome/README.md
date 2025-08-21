@@ -62,7 +62,11 @@ module load picard/2.26.2-ufzi2of
 
 picard GatherVcfs \
 $(for vcf in *.vcf.gz; do echo -I "$vcf"; done) \
--O n1140.AhDh.vcf.gz 
+-O n1140.AhDh.vcf.gz
+
+tabix n1140.AhDh.vcf.gz # single thread or
+# bcftools index --threads 16 -t raw.vcf.gz   # TBI index
+
 ```
 
 ##### 2.2 Combine n1140 samples with last n9 samples to make it to n1149 samples
@@ -70,9 +74,9 @@ $(for vcf in *.vcf.gz; do echo -I "$vcf"; done) \
 ml vcftools bcftools
 
 bcftools merge --threads 10 \
-/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/00_interval/AD1_FL_n166/AD1_FL_n166.Dh_$seq.combined.vcf.gz \
-/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/00_interval/AD1_Yuan_n30/AD1_Yuan_n30.Dh_$seq.combined.vcf.gz \
--Oz -o YUCFLAD2AD4_n392.Dh_$seq.combined.vcf.gz
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Joint_VCF/n1140.AhDh.vcf.gz \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/final.joint.vcf \
+-Oz -o n1149.AhDh.vcf.gz
 
 bcftools view YUCFLAD2AD4_n392.Ah_$seq.combined.vcf.gz --threads 10 \
 -m2 -M2 -q 0.001:minor -Oz -o YUCFLAD2AD4_n392.Ah_$seq.combined.bi.vcf.gz
