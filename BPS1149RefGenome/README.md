@@ -75,11 +75,11 @@ ml vcftools bcftools
 
 bcftools merge --threads 10 \
 /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Joint_VCF/n1140.AhDh.vcf.gz \
-/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/final.joint.vcf \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/final.joint.vcf.gz \
 -Oz -o n1149.AhDh.vcf.gz
 
-bcftools view YUCFLAD2AD4_n392.Ah_$seq.combined.vcf.gz --threads 10 \
--m2 -M2 -q 0.001:minor -Oz -o YUCFLAD2AD4_n392.Ah_$seq.combined.bi.vcf.gz
+bcftools view n1149.AhDh.vcf.gz --threads 10 \
+-m2 -M2 -q 0.001:minor -Oz -o n1149.AhDh.bi.maf0001.vcf.gz
 
 vcftools --vcf raw.g5mac3dp3.recode.vcf --missing-indv
 ```
