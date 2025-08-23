@@ -17,12 +17,12 @@
 | 12 | Salicaceae | Salix dunnii | FNU-M-1-Hap-a | [NCBI GCA_040801865.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_040801865.1/)  |
 | 13 | Rutaceae | Citrus sinensis | DVS_A1.0  | [NCBI GCA_022201045.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_022201045.2/)  |
 | 14 | Malvaceae | Hibiscus yunnanensis | ASM4900470v1  | [NCBI GCA_049004705.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_049004705.1/) |
-| 14 | Malvaceae | Gossypium raimondii | ASM2569854v1  | [NCBI GCA_025698545.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_025698545.1/) |
+| 15 | Malvaceae | Gossypium raimondii | ASM2569854v1  | [NCBI GCA_025698545.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_025698545.1/) |
 
 ![alt text](https://github.com/WeixuanPlant/JingPangenome/blob/main/Geneticload/01_GenomeSelection/prunetree.jpg)
 
 ```
-((((Solanum_tuberosum:111.15883000,(Daucus_carota:98.78475000,Helianthus_annuus:98.78475000)'14':12.37408000)'13':2.81599000,Camellia_pitardii:113.97482000)'25':11.14478000,(Vitis_davidii:122.85790000,(((Arabidopsis_thaliana:101.24668000,Gossypium_raimondii:101.24668000)'37':5.77763000,Citrus_sinensis:107.02431000)'36':14.33933000,(Salix_dunnii:117.06486000,Medicago_truncatula:117.06486000)'35':4.29878000)'34':1.49426000)'43':2.26170000)'33':34.49316000,(Ananas_comosus:110.07878000,(Oryza_sativa_Japonica_Group:59.13017000,Zea_mays:59.13017000)'51':50.94861000)'50':49.53398000);
+((((Solanum_tuberosum:111.15883000,(Daucus_carota:98.78475000,Helianthus_annuus:98.78475000)'14':12.37408000)'13':2.81599000,Camellia_pitardii:113.97482000)'25':11.14478000,(Vitis_davidii:122.85790000,(((Arabidopsis_thaliana:101.24668000,((Gossypium hisutum, Gossypium_raimondii:101.24668000), Hibiscus yunnanensis))'37':5.77763000,Citrus_sinensis:107.02431000)'36':14.33933000,(Salix_dunnii:117.06486000,Medicago_truncatula:117.06486000)'35':4.29878000)'34':1.49426000)'43':2.26170000)'33':34.49316000,(Ananas_comosus:110.07878000,(Oryza_sativa_Japonica_Group:59.13017000,Zea_mays:59.13017000)'51':50.94861000)'50':49.53398000);
 ```
 
 ##### Mask the repeat regions in TEX2094 reference genome
