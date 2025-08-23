@@ -15,8 +15,9 @@
 | 10 | Theaceae | Camellia pitardii | ASM5162307v1  | [NCBI GCA_051623075.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_051623075.1/)  |
 | 11 | Vitaceae | Vitis davidii | V112.hap2_v1.0 | [NCBI GCA_044588485.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_044588485.1/)  |
 | 12 | Salicaceae | Salix dunnii | FNU-M-1-Hap-a | [NCBI GCA_040801865.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_040801865.1/)  |
-| 13 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
-| 14 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
+| 13 | Rutaceae | Citrus sinensis | DVS_A1.0  | [NCBI GCA_022201045.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_022201045.2/)  |
+| 14 | Malvaceae | Hibiscus yunnanensis | ASM4900470v1  | [NCBI GCA_049004705.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_049004705.1/) |
+| 14 | Malvaceae | Gossypium raimondii | ASM2569854v1  | [NCBI GCA_025698545.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_025698545.1/) |
 
 
 ##### Mask the repeat regions in TEX2094 reference genome
