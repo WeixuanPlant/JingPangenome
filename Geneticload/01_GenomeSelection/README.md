@@ -8,13 +8,13 @@
 | 3 | Brassicaceae | Arabidopsis thaliana | TAIR10.1  | [NCBI GCF_000001735.4](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001735.4/)  |
 | 4 | Asteraceae | Helianthus annuus | HanXRQr2.0-SUNRISE  | [NCBI GCF_002127325.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002127325.2/)   |
 | 5 | Poaceae | Oryza sativa Japonica Group | AGIS1.0  | [NCBI GCA_034140825.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_034140825.1/)  |
-| 6 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
-| 7 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
-| 8 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
-| 9 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
-| 10 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
-| 11 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
-| 12 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
+| 6 | Bromeliaceae | Ananas comosus | ASM154086v1  | [NCBI GCF_001540865.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_001540865.1/)   |
+| 7 | Apiaceae | Daucus carota | DH1 v3.0  | [NCBI GCF_001625215.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_001625215.2/)  |
+| 8 | Poaceae | Zea mays | Zm-B73-REFERENCE-NAM-5.0  | [NCBI GCA_902167145.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_902167145.1/) |
+| 9 | Solanaceae | Solanum tuberosum | SolTub_3.0 | [NCBI GCA_000226075.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000226075.1/)  |
+| 10 | Theaceae | Camellia pitardii | ASM5162307v1  | [NCBI GCA_051623075.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_051623075.1/)  |
+| 11 | Vitaceae | Vitis davidii | V112.hap2_v1.0 | [NCBI GCA_044588485.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_044588485.1/)  |
+| 12 | Salicaceae | Salix dunnii | FNU-M-1-Hap-a | [NCBI GCA_040801865.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_040801865.1/)  |
 | 13 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
 | 14 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
 
