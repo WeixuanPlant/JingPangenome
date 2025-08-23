@@ -22,7 +22,7 @@
 ![alt text](https://github.com/WeixuanPlant/JingPangenome/blob/main/Geneticload/01_GenomeSelection/prunetree.jpg)
 
 ```
-((((Solanum_tuberosum:111.15883000,(Daucus_carota:98.78475000,Helianthus_annuus:98.78475000)'14':12.37408000)'13':2.81599000,Camellia_pitardii:113.97482000)'25':11.14478000,(Vitis_davidii:122.85790000,(((Arabidopsis_thaliana:101.24668000,((Gossypium hisutum, Gossypium_raimondii:101.24668000), Hibiscus yunnanensis))'37':5.77763000,Citrus_sinensis:107.02431000)'36':14.33933000,(Salix_dunnii:117.06486000,Medicago_truncatula:117.06486000)'35':4.29878000)'34':1.49426000)'43':2.26170000)'33':34.49316000,(Ananas_comosus:110.07878000,(Oryza_sativa_Japonica_Group:59.13017000,Zea_mays:59.13017000)'51':50.94861000)'50':49.53398000);
+((((((Arabidopsis_thaliana,Gossypium_raimondii),Citrus_sinensis:2.0),(Salix_dunnii,Medicago_truncatula):2.0),Vitis_davidii:4.0),(((Daucus_carota,Helianthus_annuus),Solanum_tuberosum:2.0),Camellia_pitardii:3.0):2.0),((Oryza_sativa_Japonica_Group,Zea_mays),Ananas_comosus:2.0):4.0);(((((((('Gossypium hisutum',Gossypium_raimondii),'Hibiscus yunnanensis':2.0),Arabidopsis_thaliana:3.0),Citrus_sinensis:4.0),(Salix_dunnii,Medicago_truncatula):4.0),Vitis_davidii:6.0),(((Daucus_carota,Helianthus_annuus),Solanum_tuberosum:2.0),Camellia_pitardii:3.0):4.0),((Oryza_sativa_Japonica_Group,Zea_mays),Ananas_comosus:2.0):6.0);
 ```
 
 ##### Mask the repeat regions in TEX2094 reference genome
