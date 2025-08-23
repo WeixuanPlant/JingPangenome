@@ -3,9 +3,9 @@
 
 | Family | Species | Accession | Link |
 |:------- |:------- | :------- | :------- |
-| | Gossypium hisutum | TEX2094 v.2 ISU  | Data C1  |
-| | Medicago truncatula | MtrunA17r5.0-ANR  | [NCBI GCF_003473485.1 ](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_003473485.1/)  |
-| | Gossypium hisutum | TEX2094 v.2 ISU  | Data C1  |
+| Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
+| Fabaceae | Medicago truncatula | MtrunA17r5.0-ANR  | [NCBI GCF_003473485.1 ](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_003473485.1/)  |
+| Brassicaceae | Arabidopsis thaliana | TAIR10.1  | [NCBI GCF_000001735.4](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001735.4/)  |
 | | Gossypium hisutum | TEX2094 v.2 ISU  | Data C1  |
 | | Gossypium hisutum | TEX2094 v.2 ISU  | Data C1  |
 
