@@ -21,6 +21,10 @@
 
 ![alt text](https://github.com/WeixuanPlant/JingPangenome/blob/main/Geneticload/01_GenomeSelection/prunetree.jpg)
 
+```
+((((Solanum_tuberosum:111.15883000,(Daucus_carota:98.78475000,Helianthus_annuus:98.78475000)'14':12.37408000)'13':2.81599000,Camellia_pitardii:113.97482000)'25':11.14478000,(Vitis_davidii:122.85790000,(((Arabidopsis_thaliana:101.24668000,Gossypium_raimondii:101.24668000)'37':5.77763000,Citrus_sinensis:107.02431000)'36':14.33933000,(Salix_dunnii:117.06486000,Medicago_truncatula:117.06486000)'35':4.29878000)'34':1.49426000)'43':2.26170000)'33':34.49316000,(Ananas_comosus:110.07878000,(Oryza_sativa_Japonica_Group:59.13017000,Zea_mays:59.13017000)'51':50.94861000)'50':49.53398000);
+```
+
 ##### Mask the repeat regions in TEX2094 reference genome
 ```
 module load repeatmasker/4.1.5-py310-openmpi4-53vxscg
