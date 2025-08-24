@@ -1,6 +1,10 @@
-1. select the reference genome using site PubPlant (https://www.plabipd.de/pubplant_main.html), based on phylogeny (https://www.plabipd.de/pubplant_cladogram1.html) and published date.
-2. Send the selected taxa into TimeTree (https://timetree.org/) to build a newick phylogeny
+## Detelerious mutation scanning through genome using [gerp++](https://github.com/tvkent/GERPplusplus) 
+##### reference to: https://github.com/HuffordLab/NAM-genomes/tree/master/gerp 
 
+### 1. Prepare the input alignment file for `grepcol`
+
+#### 1.1 select the reference genome using site PubPlant (https://www.plabipd.de/pubplant_main.html), based on phylogeny (https://www.plabipd.de/pubplant_cladogram1.html) and published date.
+ 
 | No. | Family | Species | Accession | Link |
 |:------- |:------- |:------- | :------- | :------- |
 | 1 | Malvaceae | Gossypium hisutum | TEX2094 v.2 ISU  | ubpublished  |
@@ -19,8 +23,8 @@
 | 14 | Malvaceae | Hibiscus yunnanensis | ASM4900470v1  | [NCBI GCA_049004705.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_049004705.1/) |
 | 15 | Malvaceae | Gossypium raimondii | ASM2569854v1  | [NCBI GCA_025698545.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_025698545.1/) |
 
-![alt text](https://github.com/WeixuanPlant/JingPangenome/blob/main/Geneticload/01_GenomeSelection/prunetree.jpg)
-
+#### 1.2 Send the selected taxa into TimeTree (https://timetree.org/) to build a newick phylogeny with manual adding Malvaceae interspecific relationships
+![alt text](https://github.com/WeixuanPlant/JingPangenome/blob/main/Geneticload/01_GenomeSelection/gerp_treeforcactus.tre.jpg)
 ```
 ((((((Arabidopsis_thaliana,Gossypium_raimondii),Citrus_sinensis:2.0),(Salix_dunnii,Medicago_truncatula):2.0),Vitis_davidii:4.0),(((Daucus_carota,Helianthus_annuus),Solanum_tuberosum:2.0),Camellia_pitardii:3.0):2.0),((Oryza_sativa_Japonica_Group,Zea_mays),Ananas_comosus:2.0):4.0);(((((((('Gossypium hisutum',Gossypium_raimondii),'Hibiscus yunnanensis':2.0),Arabidopsis_thaliana:3.0),Citrus_sinensis:4.0),(Salix_dunnii,Medicago_truncatula):4.0),Vitis_davidii:6.0),(((Daucus_carota,Helianthus_annuus),Solanum_tuberosum:2.0),Camellia_pitardii:3.0):4.0),((Oryza_sativa_Japonica_Group,Zea_mays),Ananas_comosus:2.0):6.0);
 ```
