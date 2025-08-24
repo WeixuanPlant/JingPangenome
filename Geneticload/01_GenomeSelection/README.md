@@ -58,6 +58,7 @@ chmod +x datasets dataformat
 #### 1.3 Mask the repeat regions in TEX2094 reference genome
 ```
 # Install repeatmasker via micromamba
+
 cd /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/envs
 
 module load micromamba/1.4.2-7jjmfkf
@@ -71,8 +72,8 @@ micromamba create \
 micromamba activate /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/envs/repeatmasker_env
 
 # Soft-mask (Not to NNNNN but to lowercase) of repeat regions of TEX2094 reference genome
-cd /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/TEX2094rm_out
 
+cd /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/TEX2094rm_out
 ref=/lustre/hdd/LAS/jfw-lab/weixuan/00_RefTX0294/AD1.TX2094.v2.fa
 refTE=/lustre/hdd/LAS/jfw-lab/weixuan/00_RefTX0294/AD1.TX2094.v2.fa.mod.EDTA.TElib.fa
 output=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes
