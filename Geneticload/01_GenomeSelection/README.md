@@ -30,6 +30,24 @@ curl -o datasets 'https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linu
 curl -o dataformat 'https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat'
 chmod +x datasets dataformat
 
+[weixuan@nova23-16 ncbidatasets]$ nl genome_accessions.txt
+     1  GCF_003473485.1
+     2  GCF_000001735.4
+     3  GCF_002127325.2
+     4  GCA_034140825.1
+     5  GCF_001540865.1
+     6  GCF_001625215.2
+     7  GCF_902167145.1
+     8  GCF_000226075.1
+     9  GCA_051623075.1
+    10  GCA_044588485.1
+    11  GCA_040801865.1
+    12  GCF_022201045.2
+    13  GCA_049004705.1
+    14  GCF_025698545.1
+
+[weixuan@nova23-16 ncbidatasets]$ ./datasets download genome accession --inputfile genome_accessions.txt --filename genomes.zip --include genome
+
 ```
 
 #### 1.2 Send the selected taxa into TimeTree (https://timetree.org/) to build a newick phylogeny with manual adding Malvaceae interspecific relationships
