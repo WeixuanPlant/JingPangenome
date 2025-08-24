@@ -47,7 +47,6 @@ chmod +x datasets dataformat
     14  GCF_025698545.1
 
 [weixuan@nova23-16 ncbidatasets]$ ./datasets download genome accession --inputfile genome_accessions.txt --filename genomes.zip --include genome
-
 ```
 
 #### 1.2 Send the selected taxa into TimeTree (https://timetree.org/) to build a newick phylogeny with manual adding Malvaceae interspecific relationships
@@ -58,6 +57,14 @@ chmod +x datasets dataformat
 
 #### 1.3 Mask the repeat regions in TEX2094 reference genome
 ```
+cd /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/envs
+
+module load micromamba/1.4.2-7jjmfkf
+eval "$(micromamba shell hook --shell=bash)"
+micromamba create -n repeatmasker perl=5.32 rmblast=2.11 trf=4.09 python=3.10
+micromamba activate repeatmasker
+
+
 module load repeatmasker/4.1.5-py310-openmpi4-53vxscg
 module load ncbi-rmblastn/2.14.0-py310-vqnew3z
 
