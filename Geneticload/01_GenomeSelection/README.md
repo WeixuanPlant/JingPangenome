@@ -23,15 +23,34 @@
 | 14 | Malvaceae | Hibiscus yunnanensis | ASM4900470v1  | [NCBI GCA_049004705.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_049004705.1/) |
 | 15 | Malvaceae | Gossypium raimondii | ASM2569854v1  | [NCBI GCA_025698545.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_025698545.1/) |
 
+```
+https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-tools/download-and-install/
+
+curl -o datasets 'https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets'
+curl -o dataformat 'https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat'
+chmod +x datasets dataformat
+
+```
+
 #### 1.2 Send the selected taxa into TimeTree (https://timetree.org/) to build a newick phylogeny with manual adding Malvaceae interspecific relationships
 ![alt text](https://github.com/WeixuanPlant/JingPangenome/blob/main/Geneticload/01_GenomeSelection/gerp_treeforcactus.tre.jpg)
 ```
 ((((((Arabidopsis_thaliana,Gossypium_raimondii),Citrus_sinensis:2.0),(Salix_dunnii,Medicago_truncatula):2.0),Vitis_davidii:4.0),(((Daucus_carota,Helianthus_annuus),Solanum_tuberosum:2.0),Camellia_pitardii:3.0):2.0),((Oryza_sativa_Japonica_Group,Zea_mays),Ananas_comosus:2.0):4.0);(((((((('Gossypium hisutum',Gossypium_raimondii),'Hibiscus yunnanensis':2.0),Arabidopsis_thaliana:3.0),Citrus_sinensis:4.0),(Salix_dunnii,Medicago_truncatula):4.0),Vitis_davidii:6.0),(((Daucus_carota,Helianthus_annuus),Solanum_tuberosum:2.0),Camellia_pitardii:3.0):4.0),((Oryza_sativa_Japonica_Group,Zea_mays),Ananas_comosus:2.0):6.0);
 ```
 
-##### Mask the repeat regions in TEX2094 reference genome
+#### 1.3 Mask the repeat regions in TEX2094 reference genome
 ```
 module load repeatmasker/4.1.5-py310-openmpi4-53vxscg
+module load ncbi-rmblastn/2.14.0-py310-vqnew3z
+
+ref=/lustre/hdd/LAS/jfw-lab/weixuan/00_RefTX0294/AD1.TX2094.v2.fa
+refTE=/lustre/hdd/LAS/jfw-lab/weixuan/00_RefTX0294/AD1.TX2094.v2.fa.mod.EDTA.TElib.fa
+output=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes
+thr=8
+
+RepeatMasker -lib $refTE -pa $thr -xsmall -gff -dir $output/rm_out $ref
+
+
 module load cactus/1.0
 module load
 
