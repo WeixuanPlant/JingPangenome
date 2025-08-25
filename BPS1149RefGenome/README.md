@@ -81,7 +81,7 @@ bcftools merge --threads 10 \
 bcftools view n1149.AhDh.vcf.gz --threads 10 \
 -m2 -M2 -q 0.001:minor -Oz -o n1149.AhDh.bi.maf0001.vcf.gz
 
-vcftools --vcf raw.g5mac3dp3.recode.vcf --missing-indv
+vcftools --vcf n1149.AhDh.bi.maf0001.vcf.gz --missing-indv
 ```
 
 
