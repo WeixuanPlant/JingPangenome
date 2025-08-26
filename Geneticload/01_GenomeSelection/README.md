@@ -50,9 +50,9 @@ chmod +x datasets dataformat
 ```
 
 #### 1.2 Send the selected taxa into TimeTree (https://timetree.org/) to build a newick phylogeny with manual adding Malvaceae interspecific relationships
-![alt text](https://github.com/WeixuanPlant/JingPangenome/blob/main/Geneticload/01_GenomeSelection/gerp_treeforcactus.tre.jpg)
+![alt text](https://github.com/WeixuanPlant/JingPangenome/blob/main/Geneticload/01_GenomeSelection/trailtree2.nwk.jpg)
 ```
-((((((Arabidopsis_thaliana,Gossypium_raimondii),Citrus_sinensis:2.0),(Salix_dunnii,Medicago_truncatula):2.0),Vitis_davidii:4.0),(((Daucus_carota,Helianthus_annuus),Solanum_tuberosum:2.0),Camellia_pitardii:3.0):2.0),((Oryza_sativa_Japonica_Group,Zea_mays),Ananas_comosus:2.0):4.0);(((((((('Gossypium hisutum',Gossypium_raimondii),'Hibiscus yunnanensis':2.0),Arabidopsis_thaliana:3.0),Citrus_sinensis:4.0),(Salix_dunnii,Medicago_truncatula):4.0),Vitis_davidii:6.0),(((Daucus_carota,Helianthus_annuus),Solanum_tuberosum:2.0),Camellia_pitardii:3.0):4.0),((Oryza_sativa_Japonica_Group,Zea_mays),Ananas_comosus:2.0):6.0);
+(((((((('Gossypium hisutum':1.0,'Gossypium raimondii':1.0):1.0,'Hibiscus yunnanensis':2.0):1.0,'Arabidopsis thaliana':3.0):1.0,'Citrus sinensis':4.0):1.0,('Salix dunnii':1.0,'Medicago truncatula':1.0):4.0):1.0,'Vitis davidii':6.0):1.0,((('Daucus carota':1.0,'Helianthus annuus':1.0):1.0,'Solanum tuberosum':2.0):1.0,'Camellia pitardii':3.0):4.0):1.0,(('Oryza sativa Japonica Group':1.0,'Zea mays':1.0):1.0,'Ananas comosus':2.0):6.0);(((((((('Gossypium hisutum':1.0,'Gossypium raimondii':1.0):1.0,'Hibiscus yunnanensis':2.0):1.0,'Arabidopsis thaliana':3.0):1.0,'Citrus sinensis':4.0):1.0,('Salix dunnii':1.0,'Medicago truncatula':1.0):4.0):1.0,'Vitis davidii':6.0):1.0,((('Daucus carota':1.0,'Helianthus annuus':1.0):1.0,'Solanum tuberosum':2.0):1.0,'Camellia pitardii':3.0):4.0):1.0,(('Oryza sativa Japonica Group':1.0,'Zea mays':1.0):1.0,'Ananas comosus':2.0):6.0);
 ```
 
 #### 1.3 Mask the repeat regions in TEX2094 reference genome
