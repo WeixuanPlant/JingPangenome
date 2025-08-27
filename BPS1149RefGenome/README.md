@@ -71,17 +71,58 @@ tabix n1140.AhDh.vcf.gz # single thread or
 
 ##### 2.2 Combine n1140 samples with last n9 samples to make it to n1149 samples
 ```
+#!/bin/bash
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=30
+#SBATCH --mem=150G
+#SBATCH --time=2-00:00:00
+#SBATCH --mail-user=weixuan@iastate.edu
+#SBATCH --mail-type=ALL
+#SBATCH --output="job.n1149.%J.out"
+#SBATCH --job-name="pan_n1149"
+#SBATCH --array=2-13
+
+seq=$(printf %02d ${SLURM_ARRAY_TASK_ID})
+echo "$seq"
+
+n9vcf=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/final.joint.vcf.gz
+output=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/
+
 ml vcftools bcftools
 
-bcftools merge --threads 10 \
-/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Joint_VCF/n1140.AhDh.vcf.gz \
-/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/final.joint.vcf.gz \
--Oz -o n1149.AhDh.vcf.gz
+cd $output
 
-bcftools view n1149.AhDh.vcf.gz --threads 10 \
--m2 -M2 -q 0.001:minor -Oz -o n1149.AhDh.bi.maf0001.vcf.gz
+bcftools view --threads 30 --regions A"$seq" $n9vcf -Oz -o n9_A$seq.vcf.gz
+bcftools view --threads 30 --regions D"$seq" $n9vcf -Oz -o n9_D$seq.vcf.gz
 
-vcftools --vcf n1149.AhDh.bi.maf0001.vcf.gz --missing-indv
+module load parallel/20220522-sxcww47
+
+parallel tabix {} ::: n9_*$seq.vcf.gz
+
+cd $output/n1149/
+
+bcftools merge \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Joint_VCF/A$seq.vcf.gz \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/n9_A$seq.vcf.gz \
+-Oz -o n1149.A$seq.vcf.gz --threads 30
+
+bcftools merge \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Joint_VCF/D$seq.vcf.gz \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/n9_D$seq.vcf.gz \
+-Oz -o n1149.D$seq.vcf.gz --threads 30
+
+vcftools --gzvcf n1149.A$seq.vcf.gz --remove-indels \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--mac 2 --recode --recode-INFO-all --out n1149.A$seq.miss.bi
+
+vcftools --gzvcf n1149.D$seq.vcf.gz --remove-indels \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--mac 2 --recode --recode-INFO-all --out n1149.D$seq.miss.bi
+
+parallel bgzip {} ::: n1149.*$seq.miss.bi.recode.vcf
+parallel tabix {} ::: n1149.*$seq.miss.bi.recode.vcf.gz
 ```
 
 
