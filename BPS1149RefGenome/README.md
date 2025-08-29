@@ -69,7 +69,7 @@ tabix n1140.AhDh.vcf.gz # single thread or
 
 ```
 
-##### 2.2 Combine n1140 samples with last n9 samples to make it to n1149 samples
+##### 2.2 Combine n1140 samples with last n9 samples to make it to n1149 samples and filter chrm by chrm
 ```
 #!/bin/bash
 #SBATCH --nodes=1
@@ -123,6 +123,77 @@ vcftools --gzvcf n1149.D$seq.vcf.gz --remove-indels \
 
 parallel bgzip {} ::: n1149.*$seq.miss.bi.recode.vcf
 parallel tabix {} ::: n1149.*$seq.miss.bi.recode.vcf.gz
+
+rename=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/n1149/n1149newname.txt
+
+bcftools reheader --threads 30 -s $rename n1149.A$seq.miss.bi.recode.vcf.gz -o n1149.A$seq.miss.bi.rename.vcf.gz
+bcftools annotate --threads 30 --set-id +"%CHROM:%POS:%REF:%ALT" n1149.A$seq.miss.bi.rename.vcf.gz  -Oz -o n1149.A$seq.miss.bi.rename.id.vcf.gz
+
+bcftools reheader --threads 30 -s $rename n1149.D$seq.miss.bi.recode.vcf.gz -o n1149.D$seq.miss.bi.rename.vcf.gz
+bcftools annotate --threads 30 --set-id +"%CHROM:%POS:%REF:%ALT" n1149.D$seq.miss.bi.rename.vcf.gz  -Oz -o n1149.D$seq.miss.bi.rename.id.vcf.gz
+
+parallel tabix {} ::: n1149.*$seq.miss.bi.rename.id.vcf.gz
+
+vcftools --gzvcf n1149.A$seq.miss.bi.rename.id.vcf.gz --missing-indv --out outmiss.n1149.A$seq
+vcftools --gzvcf n1149.D$seq.miss.bi.rename.id.vcf.gz --missing-indv --out outmiss.n1149.D$seq
+
+vcftools --gzvcf n1149.A$seq.miss.bi.rename.id.vcf.gz --maf 0.005  --recode --recode-INFO-all --out n1149.A$seq.miss.bi.rename.id.maf
+vcftools --gzvcf n1149.D$seq.miss.bi.rename.id.vcf.gz --maf 0.005  --recode --recode-INFO-all --out n1149.D$seq.miss.bi.rename.id.maf
+
+parallel bgzip {} ::: n1149.*$seq.miss.bi.rename.id.maf.recode.vcf
+parallel tabix {} ::: n1149.*$seq.miss.bi.rename.id.maf.recode.vcf.gz
+
 ```
 
 
+
+##### 2.3 Add back all n1149 samples and start to build PCA
+
+```
+#!/bin/bash
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=30
+#SBATCH --mem=200G 
+#SBATCH --time=2-00:00:00
+#SBATCH --mail-user=weixuan@iastate.edu
+#SBATCH --mail-type=ALL
+#SBATCH --open-mode=append
+#SBATCH --output="job.n1149.%J.out"
+#SBATCH --job-name="n1149"
+
+
+cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/03_Additionaln9VCF/n1149
+
+module load  picard/2.26.2-ufzi2of
+
+picard GatherVcfs \
+$(for vcf in *.miss.bi.rename.id.maf.recode.vcf.gz; do echo -I "$vcf"; done) \
+-O /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/n1149.AhDh.miss.bi.rename.id.maf.vcf.gz
+
+cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/
+
+vcf=n1149.AhDh.miss.bi.rename.id.maf.vcf.gz
+output=n1149
+
+module load plink/1.90b6.21
+
+#Filtering LD by Plink 
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf  \
+--indep-pairwise 50 10 0.1 --allow-extra-chr --const-fid \
+--out $output
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --extract $output.prune.in  \
+--make-bed --allow-extra-chr --const-fid --out $output \
+--recode vcf-iid --vcf $vcf
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf --allow-extra-chr --const-fid \
+--extract $output.prune.in --recode \
+--make-bed --genome --pca 20 var-wts --distance square 1-ibs --out $output
+
+paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
+
+module load r
+
+Rscript PCA_plot.R
+
+```
