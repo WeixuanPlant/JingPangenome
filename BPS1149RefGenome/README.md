@@ -197,7 +197,7 @@ module load r
 Rscript PCA_plot.R
 
 ```
-
+check the output [n1149_PCA_tree_wholegenomeSNP.pdf](https://github.com/WeixuanPlant/JingPangenome/blob/main/BPS1149RefGenome/n1149_PCA_tree_wholegenomeSNP.pdf)
 
 ##### 2.4 Adding back all n1149 samples and start to build PCA
 
