@@ -1,4 +1,4 @@
-### BPS1149 Reference Genome VCF sorting and population structure analysis
+### BPS1149 reference genome VCF sorting and population structure analysis
 
 #### rename the VCF using "all.wild.cotton.txt"
 ```
