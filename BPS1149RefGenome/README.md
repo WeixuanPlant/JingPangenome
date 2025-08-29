@@ -202,32 +202,21 @@ check the output [n1149_PCA_tree_wholegenomeSNP.pdf](https://github.com/WeixuanP
 ##### 2.4 Adding back all n1149 samples and start to build PCA
 
 ```
-#!/bin/bash
-#SBATCH --nodes=1
-#SBATCH --cpus-per-task=30
-#SBATCH --mem=200G 
-#SBATCH --time=2-00:00:00
-#SBATCH --mail-user=weixuan@iastate.edu
-#SBATCH --mail-type=ALL
-#SBATCH --open-mode=append
-#SBATCH --output="job.n1149.%J.out"
-#SBATCH --job-name="n1149"
+cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/4dsites
 
+module load vcftools
 
-cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/03_Additionaln9VCF/n1149
-
-module load  picard/2.26.2-ufzi2of
-
-picard GatherVcfs \
-$(for vcf in *.miss.bi.rename.id.maf.recode.vcf.gz; do echo -I "$vcf"; done) \
--O /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/n1149.AhDh.miss.bi.rename.id.maf.vcf.gz
-
-cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/
-
-vcf=n1149.AhDh.miss.bi.rename.id.maf.vcf.gz
+bedfile=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/00_BPS1149/degenotate-out/degeneracy-all-sites-sort.bed
 output=n1149
 
+vcftools --gzvcf /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/n1149.AhDh.miss.bi.rename.id.maf.vcf.gz \
+--bed $bedfile --recode --recode-INFO-all --out n1149.AhDh.miss.bi.rename.id.maf.4d
+
+
 module load plink/1.90b6.21
+
+vcf=n1149.AhDh.miss.bi.rename.id.maf.4d.recode.vcf
+output=n1149.4d
 
 #Filtering LD by Plink 
 /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf  \
@@ -247,5 +236,10 @@ paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
 module load r
 
 Rscript PCA_plot.R
+
+
+echo "Original:" $(zgrep -cv "#" n1149.AhDh.miss.bi.rename.id.maf.vcf.gz)
+echo "4d recode:" $(grep -cv "#" n1149.AhDh.miss.bi.rename.id.maf.4d.recode.vcf)
+echo "4d vcf:" $(grep -cv "#" n1149.4d.vcf)
 
 ```
