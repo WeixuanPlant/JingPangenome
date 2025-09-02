@@ -15,7 +15,7 @@
 | 6 | Bromeliaceae | Ananas comosus | ASM154086v1  | [NCBI GCF_001540865.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_001540865.1/)   |
 | 7 | Apiaceae | Daucus carota | DH1 v3.0  | [NCBI GCF_001625215.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_001625215.2/)  |
 | 8 | Poaceae | Zea mays | Zm-B73-REFERENCE-NAM-5.0  | [NCBI GCA_902167145.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_902167145.1/) |
-| 9 | Solanaceae | Solanum tuberosum | SolTub_3.0 | [NCBI GCA_000226075.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000226075.1/)  |
+| 9 | Solanaceae | Solanum lycopersicum | SLM_r2.1 | [GCF_036512215.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_036512215.1/)  |
 | 10 | Theaceae | Camellia pitardii | ASM5162307v1  | [NCBI GCA_051623075.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_051623075.1/)  |
 | 11 | Vitaceae | Vitis davidii | V112.hap2_v1.0 | [NCBI GCA_044588485.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_044588485.1/)  |
 | 12 | Salicaceae | Salix dunnii | FNU-M-1-Hap-a | [NCBI GCA_040801865.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_040801865.1/)  |
