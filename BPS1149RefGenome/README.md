@@ -143,6 +143,9 @@ vcftools --gzvcf n1149.D$seq.miss.bi.rename.id.vcf.gz --maf 0.005  --recode --re
 parallel bgzip {} ::: n1149.*$seq.miss.bi.rename.id.maf.recode.vcf
 parallel tabix {} ::: n1149.*$seq.miss.bi.rename.id.maf.recode.vcf.gz
 
+cat outmiss* | awk '{count[$1]++; sum2[$1]+=$2; sum4[$1]+=$4}
+     END {for (k in count) print k, count[k], sum2[k], sum4[k]}' file.txt | sort -k1,1
+
 ```
 
 
