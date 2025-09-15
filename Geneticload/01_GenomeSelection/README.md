@@ -23,6 +23,7 @@
 | 14 | Malvaceae | Hibiscus yunnanensis | ASM4900470v1  | [NCBI GCA_049004705.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_049004705.1/) |
 | 15 | Malvaceae | Gossypium raimondii | ASM2569854v1  | [NCBI GCA_025698545.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_025698545.1/) |
 
+Download the genoems from NCBI use `datasets`
 ```
 https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-tools/download-and-install/
 
@@ -46,9 +47,104 @@ chmod +x datasets dataformat
     13  GCA_049004705.1
     14  GCF_025698545.1
 
-[weixuan@nova23-16 ncbidatasets]$ ./datasets download genome accession --inputfile genome_accessions.txt --filename genomes.zip --include genome
+mkdir -p genomes
+while read acc; do
+    echo "Downloading $acc ..."
+    ./datasets download genome accession $acc --filename genomes/${acc}.zip --include genome
+    if [ $? -ne 0 ]; then
+        echo "ERROR: $acc failed to download!"
+    else
+        echo "$acc downloaded successfully."
+        unzip -o genomes/${acc}.zip -d genomes/${acc}
+    fi
+done < genome_accessions.txt
 ```
 
+Remove the plastid DNA and mtDNA from the reference genomes, and make sure all their reference genomes are TE masked, and remove all the unplaced scaffolds.
+```
+seqkit mutate -w0 /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCA_034140825.1/ncbi_dataset/data/GCA_034140825.1/GCA_034140825.1_AGIS1.0_genomic.fna > Oryza_sative.fasta
+
+awk '/^>/{flag=0} 
+     /^>CP161459.1 Salix dunnii isolate FNU-M-1 mitochondrion, complete genome/{flag=1; next}
+     /^>CP161458.1 Salix dunnii isolate FNU-M-1 chloroplast, complete genome/{flag=1; next}
+     flag==0' /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCA_040801865.1/ncbi_dataset/data/GCA_040801865.1/GCA_040801865.1_FNU-M-1-Hap-a_genomic.fna | \
+seqkit mutate -w0 > Salix_dunnii.fasta
+
+seqkit mutate -w0 /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCA_049004705.1/ncbi_dataset/data/GCA_049004705.1/GCA_049004705.1_ASM4900470v1_genomic.fna > Hibiscus_yunnanensis.fasta
+
+seqkit mutate -w0 /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCA_049004705.1/ncbi_dataset/data/GCA_049004705.1/GCA_049004705.1_ASM4900470v1_genomic.fna > Hibiscus_yunnanensis.fasta
+
+awk '/^>/{flag=0}
+     /^>JBPSJW/{flag=1; next}
+     flag==0' /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCA_051623075.1/ncbi_dataset/data/GCA_051623075.1/GCA_051623075.1_ASM5162307v1_genomic.fna | \
+	 seqkit mutate -w0 >  Camellia_pitardii.fasta
+	 
+awk '/^>/{flag=0} 
+     /^>NC_037304.1 Arabidopsis thaliana ecotype Col-0 mitochondrion, complete genome/{flag=1; next}
+     /^>NC_000932.1 Arabidopsis thaliana chloroplast, complete genome/{flag=1; next}
+     flag==0' /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCF_000001735.4/ncbi_dataset/data/GCF_000001735.4/GCF_000001735.4_TAIR10.1_genomic.fna | \
+seqkit mutate -w0 > Arabidopsis_thaliana.fasta
+
+#grep '>' /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCF_000226075.1/ncbi_dataset/data/GCF_000226075.1/GCF_000226075.1_SolTub_3.0_genomic.fna  | grep 'complete'
+
+awk '/^>/{flag=0}
+     /unplaced/{flag=1; next}
+	 /chloroplast/{flag=1; next}
+     flag==0'  /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCF_001540865.1/ncbi_dataset/data/GCF_001540865.1/GCF_001540865.1_ASM154086v1_genomic.fna | \
+	 seqkit mutate -w0 > Ananas_comosus.fasta
+
+awk '/^>/{flag=0}
+     /mitochondrion/{flag=1; next}
+	 /plastid/{flag=1; next}
+     flag==0'  /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCF_001625215.2/ncbi_dataset/data/GCF_001625215.2/GCF_001625215.2_DH1_v3.0_genomic.fna | \
+	 seqkit mutate -w0 > Daucus_sativus.fasta
+	 
+awk '/^>/{flag=0}
+     /unplaced/{flag=1; next}
+	 /mitochondrion/{flag=1; next}
+	 /chloroplast/{flag=1; next}
+     flag==0'  /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCF_003473485.1/ncbi_dataset/data/GCF_003473485.1/GCF_003473485.1_MtrunA17r5.0-ANR_genomic.fna | \
+	 seqkit mutate -w0 > Medicago_truncatula.fasta
+
+awk '/^>/{flag=0}
+	 /mitochondrion/{flag=1; next}
+	 /chloroplast/{flag=1; next}
+     flag==0'  /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCF_022201045.2/ncbi_dataset/data/GCF_022201045.2/GCF_022201045.2_DVS_A1.0_genomic.fna | \
+	 seqkit mutate -w0 > Citrus_sinensis.fasta
+	 
+awk '/^>/{flag=0}
+     /unplaced/{flag=1; next}
+	 /mitochondrion/{flag=1; next}
+	 /chloroplast/{flag=1; next}
+     flag==0'  /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCF_025698545.1/ncbi_dataset/data/GCF_025698545.1/GCF_025698545.1_ASM2569854v1_genomic.fna | \
+	 seqkit mutate -w0 > Gossypium_raimondii.fasta
+
+awk '/^>/{flag=0}
+	 /mitochondrion/{flag=1; next}
+	 /chloroplast/{flag=1; next}
+     flag==0'  /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/data/GCF_036512215.1/GCF_036512215.1_SLM_r2.1_genomic.fna | \
+	 seqkit mutate -w0 > Solanum_lycopersicum.fasta
+
+awk '/^>/{flag=0}
+     /unplaced/{flag=1; next}
+	 /chloroplast/{flag=1; next}
+	 /mitochondrion/{flag=1; next}
+     flag==0'  /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCF_002127325.2/data/GCF_002127325.2/GCF_002127325.2_HanXRQr2.0-SUNRISE_genomic.fna | \
+	 seqkit mutate -w0 > Helianthus_annuus.fasta
+
+awk '/^>/{flag=0}
+     /unplaced/{flag=1; next}
+	 /mitochondrion/{flag=1; next}
+	 /chloroplast/{flag=1; next}
+     flag==0'  /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCF_902167145.1/data/GCF_902167145.1/GCF_902167145.1_Zm-B73-REFERENCE-NAM-5.0_genomic.fna | \
+	 seqkit mutate -w0 > Zea_mays.fasta	 
+
+awk '/^>/{flag=0}
+     /JBIHUZ/{flag=1; next}
+     flag==0'   /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/ncbidatasets/genomes/GCA_044588485.1/data/GCA_044588485.1/GCA_044588485.1_V112.hap2_v1.0_genomic.fna | \
+	 seqkit mutate -w0 > Vitis_davidii.fasta
+```
+#
 #### 1.2 Send the selected taxa into TimeTree (https://timetree.org/) to build a newick phylogeny with manual adding Malvaceae interspecific relationships
 Cactus requires the input phylogeny to be strict binary: A binary tree is a tree where every internal node has exactly two children.
 A rooted tree can be problematic, because this creates a multifurcation at the root, which sonLib.nxnewick cannot parse (it expects strictly binary or fully bracketed Newick).
@@ -58,7 +154,7 @@ I think the easiest way to fix this is Chatgpt, which gives you a tree to start 
 ```
 (((Solanum_lycopersicum,(Daucus_carota,Helianthus_annuus)),Camellia_pitardii),((Vitis_davidii,((Arabidopsis_thaliana,((Gossypium_hirsutum,Gossypium_raimondii),Hibiscus_yunnanensis)),(Citrus_sinensis,(Salix_dunnii,Medicago_truncatula)))),(Ananas_comosus,(Oryza_sativa,Zea_mays))));
 ```
-
+# 
 #### 1.3 Mask the repeat regions in TEX2094 reference genome
 ```
 # Install repeatmasker via micromamba
@@ -86,9 +182,11 @@ thr=8
 RepeatMasker -lib $refTE -pa $thr -xsmall -gff -dir $output/rm_out $ref
 
 
-module load cactus/1.0
-module load
+module load singularity/1.3.6-py311-nvfjdsj
+module load py-virtualenv/20.26.5-py311-kubxmor
 
+source /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus/cactus_env/bin/activate
 
-
+singularity exec --home /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus/ /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus/cactus_v2.9.9.sif cactus \
+/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/jb ./cactus.txt ./n15ref.hal
 ```
