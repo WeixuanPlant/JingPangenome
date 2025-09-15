@@ -50,9 +50,13 @@ chmod +x datasets dataformat
 ```
 
 #### 1.2 Send the selected taxa into TimeTree (https://timetree.org/) to build a newick phylogeny with manual adding Malvaceae interspecific relationships
+Cactus requires the input phylogeny to be strict binary: A binary tree is a tree where every internal node has exactly two children.
+A rooted tree can be problematic, because this creates a multifurcation at the root, which sonLib.nxnewick cannot parse (it expects strictly binary or fully bracketed Newick).
+I think the easiest way to fix this is Chatgpt, which gives you a tree to start off.
+
 ![alt text](https://github.com/WeixuanPlant/JingPangenome/blob/main/Geneticload/01_GenomeSelection/trailtree2.nwk.jpg)
 ```
-(((((((('Gossypium hisutum':1.0,'Gossypium raimondii':1.0):1.0,'Hibiscus yunnanensis':2.0):1.0,'Arabidopsis thaliana':3.0):1.0,'Citrus sinensis':4.0):1.0,('Salix dunnii':1.0,'Medicago truncatula':1.0):4.0):1.0,'Vitis davidii':6.0):1.0,((('Daucus carota':1.0,'Helianthus annuus':1.0):1.0,'Solanum tuberosum':2.0):1.0,'Camellia pitardii':3.0):4.0):1.0,(('Oryza sativa Japonica Group':1.0,'Zea mays':1.0):1.0,'Ananas comosus':2.0):6.0);(((((((('Gossypium hisutum':1.0,'Gossypium raimondii':1.0):1.0,'Hibiscus yunnanensis':2.0):1.0,'Arabidopsis thaliana':3.0):1.0,'Citrus sinensis':4.0):1.0,('Salix dunnii':1.0,'Medicago truncatula':1.0):4.0):1.0,'Vitis davidii':6.0):1.0,((('Daucus carota':1.0,'Helianthus annuus':1.0):1.0,'Solanum tuberosum':2.0):1.0,'Camellia pitardii':3.0):4.0):1.0,(('Oryza sativa Japonica Group':1.0,'Zea mays':1.0):1.0,'Ananas comosus':2.0):6.0);
+(((Solanum_lycopersicum,(Daucus_carota,Helianthus_annuus)),Camellia_pitardii),((Vitis_davidii,((Arabidopsis_thaliana,((Gossypium_hirsutum,Gossypium_raimondii),Hibiscus_yunnanensis)),(Citrus_sinensis,(Salix_dunnii,Medicago_truncatula)))),(Ananas_comosus,(Oryza_sativa,Zea_mays))));
 ```
 
 #### 1.3 Mask the repeat regions in TEX2094 reference genome
