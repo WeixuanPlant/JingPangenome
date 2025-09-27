@@ -233,12 +233,31 @@ $HAL_OUT \
 
 module load apptainer
 
-apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 cactus-hal2maf ./js n15ref.hal n15ref.maf.gz --refGenome Gossypium_hirsutum --noAncestors --coverage
+apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 cactus-hal2maf ./js n15ref.hal cactus_maf/n15ref.maf.gz --refGenome Gossypium_hirsutum --noAncestors --coverage
+```
+
+```
+cd cactus_maf
 
 wget https://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/mafSplit ./
 chmod +x ./mafSplit
-/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/usuc/mafSplit
 
+wget http://www.netlib.org/clapack/clapack.tgz
+tar -xvzf clapack.tgz
+cd CLAPACK-3.2.1/
+cp make.inc.example make.inc && make f2clib && make blaslib && make lib
+
+wget http://compgen.cshl.edu/phast/downloads/phast.v1_5.tgz
+tar -xvzf phast.v1_5.tgz
+cd phast/src/
+make CLAPACKPATH=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/CLAPACK-3.2.1
+```
+
+```
 /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/usuc/mafSplit -byTarget dummy.bed ./ ../n15ref.maf.gz -useFullSequenceName
+
+seqkit split -i -O split_chroms /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/TEX2094rm_out/AD1.TX2094.v2.mask.fa
+
+/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/phast/bin/msa_view ./Ah_01.maf  --in-format MAF   --out-format FASTA   -G 1   --refseq reffasta/split_chroms/AD1.TX2094.v2.mask.part_Ah_01.fa  > chr1.fa
 
 ```
