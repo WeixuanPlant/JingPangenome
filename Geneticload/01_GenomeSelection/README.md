@@ -187,49 +187,58 @@ RepeatMasker -lib $refTE -pa $thr -xsmall -gff -dir $output/rm_out $ref
 #!/bin/bash
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=30
-#SBATCH --mem=500G
-#SBATCH --time=3-01:00:00
+#SBATCH --mem=1000G
+#SBATCH --time=5-01:00:00
 #SBATCH --mail-user=weixuan@iastate.edu
 #SBATCH --mail-type=ALL
 #SBATCH --output="job.cactus.%J.out"
 #SBATCH --job-name="cactus"
 
-#module load apptainer
+#module load py-virtualenv/20.26.5-py311-kubxmor
+#module load singularity/1.3.6-py311-nvfjdsj
+#source /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus/cactus_env/bin/activate
 
 module load cactus/3.0.0
 
-# -------------------------
-# Set directories & variables
-# -------------------------
+# Set directories
 CACTUS_HOME=/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus
-WORKDIR=/lustre/hdd/LAS/jfw-lab/weixuan/10_Australian_Reseq/06_pangenome
-JOBSTORE=$WORKDIR/jb_n4
+WORKDIR=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign
+JOBSTORE=$WORKDIR/jb
 SEQFILE=$WORKDIR/cactus.txt
-LOGFILE=$WORKDIR/n4CGKref.log
+HAL_OUT=$WORKDIR/n15ref.hal
+LOGFILE=$WORKDIR/n15ref.log
 
-ref=K2                             # <-- if using genome name from cactus.txt
-#ref=$WORKDIR/reference.fa         # <-- uncomment if you want to use a FASTA file
-graph=$WORKDIR/n4CGKref           # <-- base name for graph outputs (without extension)
-mem=500                            # <-- consensus memory (in GB)
+# Make sure jobStore exists
 
-
-#apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 
-
-cactus-pangenome \
-  $JOBSTORE \
-  $SEQFILE \
-  --outDir $WORKDIR/pangenome_out \
-  --outName n4CGKref \
-  --reference $ref \
-  --logFile $LOGFILE \
-  --maxCores 30 \
-  --gbz filter \
-  --gfa filter \
-  --giraffe clip filter \
-  --vcf full \
-  --consMemory ${mem}G
+# Run Cactus inside Singularity
+singularity exec --home $CACTUS_HOME \
+$CACTUS_HOME/cactus_v2.9.9.sif cactus \
+$JOBSTORE \
+$SEQFILE \
+$HAL_OUT \
+--logFile $LOGFILE \
+--maxCores 30
 ```
 
 ```
+#!/bin/bash
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=30
+#SBATCH --mem=500G
+#SBATCH --time=3-20:00:00
+#SBATCH --mail-user=weixuan@iastate.edu
+#SBATCH --mail-type=ALL
+#SBATCH --output="job.cactus.%J.out"
+#SBATCH --job-name="cactus"
+
+module load apptainer
+
+apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 cactus-hal2maf ./js n15ref.hal n15ref.maf.gz --refGenome Gossypium_hirsutum --noAncestors --coverage
+
+wget https://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/mafSplit ./
+chmod +x ./mafSplit
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/usuc/mafSplit
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/usuc/mafSplit -byTarget dummy.bed ./ ../n15ref.maf.gz -useFullSequenceName
 
 ```
