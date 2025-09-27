@@ -180,13 +180,56 @@ output=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes
 thr=8
 
 RepeatMasker -lib $refTE -pa $thr -xsmall -gff -dir $output/rm_out $ref
+```
 
 
-module load singularity/1.3.6-py311-nvfjdsj
-module load py-virtualenv/20.26.5-py311-kubxmor
+```
+#!/bin/bash
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=30
+#SBATCH --mem=500G
+#SBATCH --time=3-01:00:00
+#SBATCH --mail-user=weixuan@iastate.edu
+#SBATCH --mail-type=ALL
+#SBATCH --output="job.cactus.%J.out"
+#SBATCH --job-name="cactus"
 
-source /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus/cactus_env/bin/activate
+#module load apptainer
 
-singularity exec --home /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus/ /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus/cactus_v2.9.9.sif cactus \
-/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/jb ./cactus.txt ./n15ref.hal
+module load cactus/3.0.0
+
+# -------------------------
+# Set directories & variables
+# -------------------------
+CACTUS_HOME=/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus
+WORKDIR=/lustre/hdd/LAS/jfw-lab/weixuan/10_Australian_Reseq/06_pangenome
+JOBSTORE=$WORKDIR/jb_n4
+SEQFILE=$WORKDIR/cactus.txt
+LOGFILE=$WORKDIR/n4CGKref.log
+
+ref=K2                             # <-- if using genome name from cactus.txt
+#ref=$WORKDIR/reference.fa         # <-- uncomment if you want to use a FASTA file
+graph=$WORKDIR/n4CGKref           # <-- base name for graph outputs (without extension)
+mem=500                            # <-- consensus memory (in GB)
+
+
+#apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 
+
+cactus-pangenome \
+  $JOBSTORE \
+  $SEQFILE \
+  --outDir $WORKDIR/pangenome_out \
+  --outName n4CGKref \
+  --reference $ref \
+  --logFile $LOGFILE \
+  --maxCores 30 \
+  --gbz filter \
+  --gfa filter \
+  --giraffe clip filter \
+  --vcf full \
+  --consMemory ${mem}G
+```
+
+```
+
 ```
