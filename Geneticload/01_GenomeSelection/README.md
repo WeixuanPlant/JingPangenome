@@ -233,7 +233,7 @@ $HAL_OUT \
 
 module load apptainer
 
-apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 cactus-hal2maf ./js n15ref.hal cactus_maf/n15ref.maf.gz --refGenome Gossypium_hirsutum --noAncestors --coverage
+apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 cactus-hal2maf ./js n15ref.hal cactus_maf/n15ref.maf.gz --refGenome Gossypium_hirsutum --noAncestors --coverage --refSequence Ah_01
 ```
 
 ```
@@ -259,5 +259,13 @@ make CLAPACKPATH=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGeno
 seqkit split -i -O split_chroms /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/TEX2094rm_out/AD1.TX2094.v2.mask.fa
 
 /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/phast/bin/msa_view ./Ah_01.maf  --in-format MAF   --out-format FASTA   -G 1   --refseq reffasta/split_chroms/AD1.TX2094.v2.mask.part_Ah_01.fa  > chr1.fa
+
+```
+
+```
+sed -i '/^>/! s/N/-/g' chr1.fa
+sed -i '/^>/! s/\*/-/g' chr1.fa
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/gerp++KRT/gerpcol -v -t test.tre -f chr1.trim2.fa -a -e Gossypium_hirsutum
 
 ```
