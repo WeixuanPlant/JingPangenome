@@ -312,10 +312,69 @@ done
 
 ### 3. Prepare the input alignment file for `grepcol`
 
+#### 3.1 Build a netural tree use 4d sites
 ```
-sed -i '/^>/! s/N/-/g' chr1.fa
-sed -i '/^>/! s/\*/-/g' chr1.fa
+module load py-biopython/1.81-py310-wt5scj7
+db4_bed=/lustre/hdd/LAS/jfw-lab/weixuan/00_RefTX0294/degenotate-out/degeneracy-all-sites-sort.bed
 
-/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/gerp++KRT/gerpcol -v -t test.tre -f chr1.trim2.fa -a -e Gossypium_hirsutum
+# Make sure your BED coordinates are 0-based for bedtools
+python msa_from_bed_multi.py --bed $db4_bed --msa_dir 01_msa_dir/ --out_dir 02_sub_alignment/
 
+mkdir -p iqtree
+
+seqkit concat -o concatenated.fasta ../*.fasta
+
+module load iqtree2
+iqtree2 -s concatenated.fasta -m GTR -nt AUTO
+```
+
+#### 3.1 Build a netural tree use 4d sites
+```
+cd /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/01_msa_dir
+
+neturaltree=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/02_sub_alignment/iqtree/concatenated.fasta.treefile
+
+mkdir -p 03_gerpscore
+
+
+for chr in Ah_{01..13} Dh_{01..13}; do
+    echo "Processing $chr ..."
+	
+	sed 's/^> */>/' ${chr}.fa | sed 's/\*/-/g' | awk '/^>/ {gsub(/ +$/, "", $0)} {print}' > 01_msa_dir/${chr}.clean.fa
+	
+	/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/gerp++KRT/gerpcol -t $neturaltree -f 01_msa_dir/${chr}.clean.fa -a  -e Gossypium_hirsutum -j -v
+	
+	mv 01_msa_dir/${chr}.clean.fa.rates 03_gerpscore/
+	
+	/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/gerp++KRT/gerpelem -f 03_gerpscore/${chr}.clean.fa.rates
+	
+    # Make per-position BED from rates
+    awk -v chr="$chr" 'BEGIN {OFS="\t"} {print chr, NR-1, NR, $1, $2}' 03_gerpscore/${chr}.clean.fa.rates > 03_gerpscore/${chr}.bed
+
+    # BED of positive scores
+    awk '$5 > 0' 03_gerpscore/${chr}.bed > 03_gerpscore/${chr}.pos.bed
+
+    # BED of elements
+    awk -v chr="$chr" 'BEGIN {OFS="\t"} {print chr, $2-1, $3, $4, $5, $6, $7, $8}' \
+        03_gerpscore/${chr}.clean.fa.rates.elems > 03_gerpscore/${chr}.elems.bed
+    sort -k1,1 -k2,2n 03_gerpscore/${chr}.elems.bed -o 03_gerpscore/${chr}.elems.bed
+
+	echo "$chr done."
+done
+```
+
+#### 3.1 Build a netural tree use 4d sites
+```
+mkdir -p 04_vcfgerpcount
+
+cat 03_gerpscore/*.pos.bed > 04_vcfgerpcount/all_GERP_pos.bed
+
+cd /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/04_vcfgerpcount
+
+module load bedtools2/2.31.1-py311-6kemgt3
+
+vcf=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/01_mergedVCFs/04_AD1AD2AD4_n380/YUCFLAD2AD4_n380.AhDh.combined.bi.rehead.id.vcf
+gerpbed=all_GERP_pos.bed
+
+bedtools intersect -a $vcf -b $gerpbed -header > YUCFLAD2AD4_n380.varintgerp.vcf
 ```
