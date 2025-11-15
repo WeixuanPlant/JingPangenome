@@ -181,8 +181,9 @@ thr=8
 
 RepeatMasker -lib $refTE -pa $thr -xsmall -gff -dir $output/rm_out $ref
 ```
+### 2. Prepare the input alignment file for `grepcol`
 
-#### 1.4 build the multispecies alignment using `cactus`
+#### 2.1 build the multispecies alignment using `cactus`
 
 ```
 #!/bin/bash
@@ -215,7 +216,7 @@ $HAL_OUT \
 --maxCores 30
 ```
 
-#### 1.5 Converting the aligned `HAL` format into `MAF` format
+#### 2.2 Converting the aligned `HAL` format into `MAF` format
 
 ```
 #!/bin/bash
@@ -245,15 +246,12 @@ apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 cactu
    #     single: heuristically choose single, most similar homolog for each species for each (normalized) block using mafDuplicateFilter; consensus: squish all duplicate rows for each (normalized) block into a
    #     single conensus row using maf_stream. [default=norm] (default: ['norm'])
 				   
-#wget https://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/mafSplit ./
-#chmod +x ./mafSplit
 ```
 
-#### 1.6 Spliting the MAF into individual chromosomes (via `mafSplit`), then use `msa_view` convert MAF to final `FASTA` format 
+#### 2.3 Spliting the MAF into individual chromosomes (via `mafSplit`), then use `msa_view` convert MAF to final `FASTA` format 
 
+##### 2.3.1 install mafSplit and msa_view
 ```
-cd cactus_maf
-
 wget https://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/mafSplit ./
 chmod +x ./mafSplit
 
@@ -268,16 +266,51 @@ cd phast/src/
 make CLAPACKPATH=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/CLAPACK-3.2.1
 ```
 
+#### 2.3.2 Split the MAF output into individual chromosomes AND split the reference genome of Gossypium hirsutum TEX2094 into individual chromosomes for msa_view
 ```
-/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/usuc/mafSplit -byTarget dummy.bed ./ ../n15ref.maf.gz -useFullSequenceName
+cd /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf
 
-seqkit split -i -O split_chroms /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/TEX2094rm_out/AD1.TX2094.v2.mask.fa
+#seperate by chromosome from maf file 
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/usuc/mafSplit -byTarget dummy.bed ./ ../n15ref_target.maf.gz -useFullSequenceName
 
-/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/phast/bin/msa_view ./Ah_01.maf  --in-format MAF   --out-format FASTA   -G 1   --refseq reffasta/split_chroms/AD1.TX2094.v2.mask.part_Ah_01.fa  > chr1.fa
+MSA_VIEW=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/phast/bin/msa_view
+REF=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/TEX2094rm_out/AD1.TX2094.v2.mask.fa
 
+# Split the reference FASTA into one file per sequence (chromosome)
+seqkit split -s 1 -O 00_ref_chroms/ $REF
+
+chrom_names=(Ah_{01..13} Dh_{01..13})
+cd 00_ref_chroms
+i=0
+for f in AD1.TX2094.v2.mask.part_*.fa; do
+    mv "$f" "${chrom_names[i]}.fa"
+    i=$((i+1))
+done
 ```
 
+#### 2.3.4 msa_view first convert MAF into FASAT using reference genomes `--refseq`; then we cleaned the fasta format by (1) removing the space in fasta header; (2) change all * into -. 
+```
+cd ../
+mkdir -p 01_msa_dir
+REF_DIR=00_ref_chroms  # per-chromosome reference folder
+for chr in Ah_{01..13} Dh_{01..13}; do
+    echo "Processing $chr ..."
 
+    # Convert MAF to FASTA
+    $MSA_VIEW ./${chr}.maf \
+        --in-format MAF \
+        --out-format FASTA \
+        -G 1 -f \
+        --refseq ${REF_DIR}/${chr}.fa \
+        > ${chr}.fa
+
+    # Clean FASTA: replace * with - and trim spaces in headers
+	sed 's/^> */>/' ${chr}.fa | sed 's/\*/-/g' | awk '/^>/ {gsub(/ +$/, "", $0)} {print}' > 01_msa_dir/${chr}.clean.fa
+    echo "$chr done."
+done
+```
+
+### 3. Prepare the input alignment file for `grepcol`
 
 ```
 sed -i '/^>/! s/N/-/g' chr1.fa
