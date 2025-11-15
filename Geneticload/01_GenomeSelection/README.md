@@ -328,7 +328,7 @@ module load iqtree2
 iqtree2 -s concatenated.fasta -m GTR -nt AUTO
 ```
 
-#### 3.1 Build a netural tree use 4d sites
+#### 3.2 Caculate RS (Rejected subsitution score) for each site of reference genome TEX2094 
 ```
 cd /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/01_msa_dir
 
@@ -363,7 +363,7 @@ for chr in Ah_{01..13} Dh_{01..13}; do
 done
 ```
 
-#### 3.1 Build a netural tree use 4d sites
+#### 3.3 Adding the RS scores as an annotation to the candidate VCF
 ```
 mkdir -p 04_vcfgerpcount
 
