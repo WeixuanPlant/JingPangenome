@@ -182,6 +182,7 @@ thr=8
 RepeatMasker -lib $refTE -pa $thr -xsmall -gff -dir $output/rm_out $ref
 ```
 
+#### 1.4 build the multispecies alignment using `cactus`
 
 ```
 #!/bin/bash
@@ -213,6 +214,8 @@ $HAL_OUT \
 --logFile $LOGFILE \
 --maxCores 30
 ```
+
+#### 1.5 Converting the aligned `HAL` format into `MAF` format
 
 ```
 #!/bin/bash
@@ -246,6 +249,8 @@ apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 cactu
 #chmod +x ./mafSplit
 ```
 
+#### 1.6 Spliting the MAF into individual chromosomes (via `mafSplit`), then use `msa_view` convert MAF to final `FASTA` format 
+
 ```
 cd cactus_maf
 
@@ -271,6 +276,8 @@ seqkit split -i -O split_chroms /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene
 /lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign/cactus_maf/phast/bin/msa_view ./Ah_01.maf  --in-format MAF   --out-format FASTA   -G 1   --refseq reffasta/split_chroms/AD1.TX2094.v2.mask.part_Ah_01.fa  > chr1.fa
 
 ```
+
+
 
 ```
 sed -i '/^>/! s/N/-/g' chr1.fa
