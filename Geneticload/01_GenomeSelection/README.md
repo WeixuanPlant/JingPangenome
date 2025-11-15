@@ -194,12 +194,6 @@ RepeatMasker -lib $refTE -pa $thr -xsmall -gff -dir $output/rm_out $ref
 #SBATCH --output="job.cactus.%J.out"
 #SBATCH --job-name="cactus"
 
-#module load py-virtualenv/20.26.5-py311-kubxmor
-#module load singularity/1.3.6-py311-nvfjdsj
-#source /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus/cactus_env/bin/activate
-
-module load cactus/3.0.0
-
 # Set directories
 CACTUS_HOME=/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/cactus
 WORKDIR=/lustre/hdd/LAS/jfw-lab/weixuan/08_YUCFL_popgene/03_gerpRefGenomes/01_cactusalign
@@ -209,8 +203,8 @@ HAL_OUT=$WORKDIR/n15ref.hal
 LOGFILE=$WORKDIR/n15ref.log
 
 # Make sure jobStore exists
-
 # Run Cactus inside Singularity
+
 singularity exec --home $CACTUS_HOME \
 $CACTUS_HOME/cactus_v2.9.9.sif cactus \
 $JOBSTORE \
@@ -223,9 +217,9 @@ $HAL_OUT \
 ```
 #!/bin/bash
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=30
-#SBATCH --mem=500G
-#SBATCH --time=3-20:00:00
+#SBATCH --cpus-per-task=50
+#SBATCH --mem=200G
+#SBATCH --time=1-20:00:00
 #SBATCH --mail-user=weixuan@iastate.edu
 #SBATCH --mail-type=ALL
 #SBATCH --output="job.cactus.%J.out"
@@ -233,7 +227,23 @@ $HAL_OUT \
 
 module load apptainer
 
-apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 cactus-hal2maf ./js n15ref.hal cactus_maf/n15ref.maf.gz --refGenome Gossypium_hirsutum --noAncestors --coverage --refSequence Ah_01
+apptainer exec docker://quay.io/comparative-genomics-toolkit/cactus:v3.0.0 cactus-hal2maf \
+./js n15ref.hal cactus_maf/n15ref_target.maf.gz \
+--refGenome Gossypium_hirsutum \
+--noAncestors \
+--coverage \
+--onlyOrthologs \  #  --onlyOrthologs       Run hal2maf with --onlyOrthologs option which attempts to keep only duplications that are also separate in ancestor (default: False)
+--outType single \ 
+--maxCores 50 \
+--targetGenomes Solanum_lycopersicum,Daucus_carota,Helianthus_annuus,Camellia_pitardii,Vitis_davidii,Arabidopsis_thaliana,Gossypium_raimondii,Hibiscus_yunnanensis,Citrus_sinensis,Salix_dunnii,Medicago_truncatula,Ananas_comosus,Oryza_sativa,Zea_mays
+
+# --outType {raw,norm,single,consensus} [{raw,norm,single,consensus} ...]
+   #     Select which kind of postprocessing to apply to the hal2maf output. Multiple selections allowed. raw: return hal2maf output as-is; norm: run taffy normalization to merge adjacent blocks where possible;
+   #     single: heuristically choose single, most similar homolog for each species for each (normalized) block using mafDuplicateFilter; consensus: squish all duplicate rows for each (normalized) block into a
+   #     single conensus row using maf_stream. [default=norm] (default: ['norm'])
+				   
+#wget https://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/mafSplit ./
+#chmod +x ./mafSplit
 ```
 
 ```
