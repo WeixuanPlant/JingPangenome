@@ -1,5 +1,45 @@
 ### BPS1149 reference genome VCF sorting and population structure analysis
 
+#### Three VCF sets were received from Jing -- n1140, n12 and n9, in total n1161 samples.
+```
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/01_Joint_VCF:
+A01.vcf.gz          A05.vcf.gz          A09.vcf.gz          A13.vcf.gz          D04.vcf.gz          D08.vcf.gz          D12.vcf.gz
+A01.vcf.gz.md5.txt  A05.vcf.gz.md5.txt  A09.vcf.gz.md5.txt  A13.vcf.gz.md5.txt  D04.vcf.gz.md5.txt  D08.vcf.gz.md5.txt  D12.vcf.gz.md5.txt
+A01.vcf.gz.tbi      A05.vcf.gz.tbi      A09.vcf.gz.tbi      A13.vcf.gz.tbi      D04.vcf.gz.tbi      D08.vcf.gz.tbi      D12.vcf.gz.tbi
+A02.vcf.gz          A06.vcf.gz          A10.vcf.gz          D01.vcf.gz          D05.vcf.gz          D09.vcf.gz          D13.vcf.gz
+A02.vcf.gz.md5.txt  A06.vcf.gz.md5.txt  A10.vcf.gz.md5.txt  D01.vcf.gz.md5.txt  D05.vcf.gz.md5.txt  D09.vcf.gz.md5.txt  D13.vcf.gz.md5.txt
+A02.vcf.gz.tbi      A06.vcf.gz.tbi      A10.vcf.gz.tbi      D01.vcf.gz.tbi      D05.vcf.gz.tbi      D09.vcf.gz.tbi      D13.vcf.gz.tbi
+A03.vcf.gz          A07.vcf.gz          A11.vcf.gz          D02.vcf.gz          D06.vcf.gz          D10.vcf.gz          job.refCGK.7477629.out
+A03.vcf.gz.md5.txt  A07.vcf.gz.md5.txt  A11.vcf.gz.md5.txt  D02.vcf.gz.md5.txt  D06.vcf.gz.md5.txt  D10.vcf.gz.md5.txt  mergevcf2.sh
+A03.vcf.gz.tbi      A07.vcf.gz.tbi      A11.vcf.gz.tbi      D02.vcf.gz.tbi      D06.vcf.gz.tbi      D10.vcf.gz.tbi      mergevcf.sh
+A04.vcf.gz          A08.vcf.gz          A12.vcf.gz          D03.vcf.gz          D07.vcf.gz          D11.vcf.gz          out.imiss
+A04.vcf.gz.md5.txt  A08.vcf.gz.md5.txt  A12.vcf.gz.md5.txt  D03.vcf.gz.md5.txt  D07.vcf.gz.md5.txt  D11.vcf.gz.md5.txt
+A04.vcf.gz.tbi      A08.vcf.gz.tbi      A12.vcf.gz.tbi      D03.vcf.gz.tbi      D07.vcf.gz.tbi      D11.vcf.gz.tbi
+
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/03_Additionaln9VCF:
+final.joint.vcf.gz      n9_A03.vcf.gz      n9_A07.vcf.gz.tbi  n9_A12.vcf.gz      n9_D03.vcf.gz.tbi  n9_D08.vcf.gz      n9_D12.vcf.gz.tbi
+final.joint.vcf.gz.tbi  n9_A03.vcf.gz.tbi  n9_A08.vcf.gz      n9_A12.vcf.gz.tbi  n9_D04.vcf.gz      n9_D08.vcf.gz.tbi  n9_D13.vcf.gz
+final.joint.vcf.zip     n9_A04.vcf.gz      n9_A08.vcf.gz.tbi  n9_A13.vcf.gz      n9_D04.vcf.gz.tbi  n9_D09.vcf.gz      n9_D13.vcf.gz.tbi
+MD5.txt                 n9_A04.vcf.gz.tbi  n9_A09.vcf.gz      n9_A13.vcf.gz.tbi  n9_D05.vcf.gz      n9_D09.vcf.gz.tbi  splitvcf2.sh
+n1149                   n9_A05.vcf.gz      n9_A09.vcf.gz.tbi  n9_D01.vcf.gz      n9_D05.vcf.gz.tbi  n9_D10.vcf.gz      splitvcf.sh
+n9_A01.vcf.gz           n9_A05.vcf.gz.tbi  n9_A10.vcf.gz      n9_D01.vcf.gz.tbi  n9_D06.vcf.gz      n9_D10.vcf.gz.tbi
+n9_A01.vcf.gz.tbi       n9_A06.vcf.gz      n9_A10.vcf.gz.tbi  n9_D02.vcf.gz      n9_D06.vcf.gz.tbi  n9_D11.vcf.gz
+n9_A02.vcf.gz           n9_A06.vcf.gz.tbi  n9_A11.vcf.gz      n9_D02.vcf.gz.tbi  n9_D07.vcf.gz      n9_D11.vcf.gz.tbi
+n9_A02.vcf.gz.tbi       n9_A07.vcf.gz      n9_A11.vcf.gz.tbi  n9_D03.vcf.gz      n9_D07.vcf.gz.tbi  n9_D12.vcf.gz
+
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_12sample:
+final.joint.vcf.gz      job.n1161.7695828.out  n12_A02.vcf.gz.tbi  n12_A07.vcf.gz.tbi  n12_A12.vcf.gz.tbi  n12_D04.vcf.gz.tbi  n12_D09.vcf.gz.tbi
+final.joint.vcf.gz.tbi  job.n1161.7695829.out  n12_A03.vcf.gz      n12_A08.vcf.gz      n12_A13.vcf.gz      n12_D05.vcf.gz      n12_D10.vcf.gz
+job.n1161.7695814.out   job.n1161.7695830.out  n12_A03.vcf.gz.tbi  n12_A08.vcf.gz.tbi  n12_A13.vcf.gz.tbi  n12_D05.vcf.gz.tbi  n12_D10.vcf.gz.tbi
+job.n1161.7695821.out   job.n1161.7695831.out  n12_A04.vcf.gz      n12_A09.vcf.gz      n12_D01.vcf.gz      n12_D06.vcf.gz      n12_D11.vcf.gz
+job.n1161.7695822.out   job.n1161.7695832.out  n12_A04.vcf.gz.tbi  n12_A09.vcf.gz.tbi  n12_D01.vcf.gz.tbi  n12_D06.vcf.gz.tbi  n12_D11.vcf.gz.tbi
+job.n1161.7695823.out   md5.txt                n12_A05.vcf.gz      n12_A10.vcf.gz      n12_D02.vcf.gz      n12_D07.vcf.gz      n12_D12.vcf.gz
+job.n1161.7695824.out   n1161newname.txt       n12_A05.vcf.gz.tbi  n12_A10.vcf.gz.tbi  n12_D02.vcf.gz.tbi  n12_D07.vcf.gz.tbi  n12_D12.vcf.gz.tbi
+job.n1161.7695825.out   n12_A01.vcf.gz         n12_A06.vcf.gz      n12_A11.vcf.gz      n12_D03.vcf.gz      n12_D08.vcf.gz      n12_D13.vcf.gz
+job.n1161.7695826.out   n12_A01.vcf.gz.tbi     n12_A06.vcf.gz.tbi  n12_A11.vcf.gz.tbi  n12_D03.vcf.gz.tbi  n12_D08.vcf.gz.tbi  n12_D13.vcf.gz.tbi
+job.n1161.7695827.out   n12_A02.vcf.gz         n12_A07.vcf.gz      n12_A12.vcf.gz      n12_D04.vcf.gz      n12_D09.vcf.gz      splitvcf.sh
+```
+
 #### rename the VCF using "all.wild.cotton.txt"
 ```
 >md5sum *
