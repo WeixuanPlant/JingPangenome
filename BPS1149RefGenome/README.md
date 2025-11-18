@@ -1,6 +1,8 @@
-### BPS1149 reference genome VCF sorting and population structure analysis
+## BPS1149 reference genome VCF sorting and population structure analysis
 
-#### Three VCF sets were received from Jing -- n1140, n12 and n9, in total n1161 samples.
+### 1. Input files
+
+#### 1.1 Three VCF sets were received from Jing -- n1140, n12 and n9, in total n1161 samples.
 ```
 /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/01_Joint_VCF:
 A01.vcf.gz          A05.vcf.gz          A09.vcf.gz          A13.vcf.gz          D04.vcf.gz          D08.vcf.gz          D12.vcf.gz
@@ -39,8 +41,7 @@ job.n1161.7695825.out   n12_A01.vcf.gz         n12_A06.vcf.gz      n12_A11.vcf.g
 job.n1161.7695826.out   n12_A01.vcf.gz.tbi     n12_A06.vcf.gz.tbi  n12_A11.vcf.gz.tbi  n12_D03.vcf.gz.tbi  n12_D08.vcf.gz.tbi  n12_D13.vcf.gz.tbi
 job.n1161.7695827.out   n12_A02.vcf.gz         n12_A07.vcf.gz      n12_A12.vcf.gz      n12_D04.vcf.gz      n12_D09.vcf.gz      splitvcf.sh
 ```
-
-#### The reference genome BPS1149 and two annotation files for all predicted genes and High Confident (HC) genes were received from Jing
+#### 1.2 The reference genome BPS1149 and two annotation files for all predicted genes and High Confident (HC) genes were received from Jing
 ```
 >md5sum *
 b4d88854b3c48ee34bbf9692f39d6510  BPS1149.genome.fa
@@ -48,7 +49,10 @@ b4d88854b3c48ee34bbf9692f39d6510  BPS1149.genome.fa
 2ce608ae12aff7ab9da57ab507676601  BPS1149-1_genome.gene.HC.gff3
 ```
 
-#### 1. selecting the 4-fold degenerated netural sites using [degenotate](https://github.com/harvardinformatics/degenotate)
+
+### 2. Selecting the 4D (4-fold netural) degenerated sites using [degenotate](https://github.com/harvardinformatics/degenotate)
+
+#### 2.1 For BPS1149 all genes
 ```
 module load micromamba/1.4.2-7jjmfkf
 eval "$(micromamba shell hook --shell=bash)"
@@ -68,25 +72,14 @@ awk '$5 == 4' degeneracy-all-sites.bed | sort -k1,1V -k2,2n > degeneracy-all-sit
 50943405 degeneracy-all-sites-sort.bed
 ```
 
-There are intotal `50,943,404` 4-folded degenerated sites in BPS1149 reference genome. #This is because BPS1149 annotation has unfiltered 'high confident' vs 'low confident' gene sets. 
-
-##### 1.1 This bit is only for ISU.TEX2094.v2 output
-First, convert the gtf format into gff format using [gtf2gff.pl](https://github.com/Gaius-Augustus/Augustus/blob/master/scripts/gtf2gff.pl)
+#### 2.2 For HC gene sites:
 ```
-perl gtf2gff.pl <AD1.TX2094.v2.gtf --out=AD1.TX2094.v2.gff3 --gff3 --includeStopInCDS
+[weixuan@nova19-speedy-7 degenotate-out_HC]$ wc -l degeneracy-all-sites-sort.bed
+21924857 degeneracy-all-sites-sort.bed
 ```
 
-Counting degenotated sites:
-```
-degenotate.py -a AD1.TX2094.v2.gff3 -g AD1.TX2094.v2.fa -x 4 -o degenotate-out/ --overwrite
-awk '$5 == 4' degeneracy-all-sites.bed | sort -k1,1V -k2,2n > degeneracy-all-sites-sort.bed
+There are intotal `50,943,404` 4-folded degenerated sites in BPS1149 reference genome for both HC and LC genes ('high confident' vs 'low confident'), and only HC counts for 21,924,857 sites. 
 
->wc -l degeneracy-all-sites-sort.bed
-14848679 degeneracy-all-sites-sort.bed
-```
-
-There are intotal `14,848,679` 4-folded degenerated sites in TEX2094 reference genome. 
-#
 
 
 #### 2. Mergeing BPS1149 by chromosome and by sample
