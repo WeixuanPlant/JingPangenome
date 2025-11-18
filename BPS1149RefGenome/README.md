@@ -164,6 +164,7 @@ paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
 module load r
 ```
 
+
 ### 4. Preparing VCF for all n1161 samples and subset into three groups: n1149, n1141, n959
 
 #### 4.1 From the above PCA and NJ tree, we first identified n12 samples being **BAD samples**, and remained n1149 samples; Moreover, we also excluded all bad and outgroups samples from n1161 and resulted n1141; Last, we only kept all AD1 related linages (n959) in the VCF and removed all AD2 and AD5 as well.
