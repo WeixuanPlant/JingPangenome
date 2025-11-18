@@ -168,6 +168,8 @@ module load r
 
 #### 4.1 From the above PCA and NJ tree, we first identified n12 samples being **BAD samples**, and remained n1149 samples; Moreover, we also excluded all bad and outgroups samples from n1161 and resulted n1141; Last, we only kept all AD1 related linages (n959) in the VCF and removed all AD2 and AD5 as well.
 
+**note:** the reason why I added `--maf 0.005` is to further asure only the biallelic sites were retained after subsetiing, because vcftools only checked the `--min-alleles 2 --max-alleles 2` from the annotation field which would not being updated after subsetting from n1161.
+
 ```
 1. n1149 (AD1, AD6, AD7, AD2, AD5, AD3, AD4) = total n1161 - bad n12 samples;  
 2. n1141 (AD1, AD6, AD7, AD2, AD5) = toal n1161 - bad 12 samples - outgroup n8 (AD3, AD4);
@@ -185,7 +187,6 @@ set3=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/05_n1161/set
 
 #grep -E 'Gb_|Gd' n1161newname.txt | cut -f1 > tmp
 #cat tmp set2removelist.txt | sort | uniq > set3removelist.txt
-
 
 ml vcftools bcftools
 module load parallel/20220522-sxcww47
@@ -260,7 +261,6 @@ bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset2.A$s
 bcftools reheader --threads 10 -s $rename $outputset2.D$seq.miss.bi.maf0005.recode.vcf.gz -o $outputset2.D$seq.miss.bi.maf0005.rename.vcf.gz
 bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset2.D$seq.miss.bi.maf0005.rename.vcf.gz  -Oz -o $outputset2.D$seq.miss.bi.maf0005.rename.id.vcf.gz
 
-
 bcftools reheader --threads 10 -s $rename $outputset3.A$seq.miss.bi.maf0005.recode.vcf.gz -o $outputset3.A$seq.miss.bi.maf0005.rename.vcf.gz
 bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset3.A$seq.miss.bi.maf0005.rename.vcf.gz  -Oz -o $outputset3.A$seq.miss.bi.maf0005.rename.id.vcf.gz
 
@@ -275,6 +275,28 @@ rm *.A$seq.miss.bi.maf0005.rename.vcf.gz*
 rm *.D$seq.miss.bi.maf0005.rename.vcf.gz*
 
 parallel tabix {} ::: *.*$seq.miss.bi.maf0005.rename.id.vcf.gz
+```
+
+#### 4.2 Megring all filtered VCFs for each **set** and prepare for downstream analysis
+```
+module load  picard/2.26.2-ufzi2of
+
+picard GatherVcfs \
+$(for vcf in n1149.*.miss.bi.maf0005.rename.id.vcf.gz; do echo -I "$vcf"; done) \
+-O $outputdir/$output.AhDh.miss.bi.maf0005.rename.id.vcf.gz
+
+picard GatherVcfs \
+$(for vcf in n1141.*.miss.bi.maf0005.rename.id.vcf.gz; do echo -I "$vcf"; done) \
+-O $outputdir/$output.AhDh.miss.bi.maf0005.rename.id.vcf.gz
+
+picard GatherVcfs \
+$(for vcf in n959.*.miss.bi.maf0005.rename.id.vcf.gz; do echo -I "$vcf"; done) \
+-O $outputdir/$output.AhDh.miss.bi.maf0005.rename.id.vcf.gz
+```
+
+#### 4.3
+```
+
 
 ```
 
