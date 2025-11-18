@@ -163,7 +163,7 @@ paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
 
 module load r
 ```
-[View PDF](./n1161_badsamplesSelection.pdf)
+NJ tree for n1161 to select back samples: [View PDF](./n1161_badsamplesSelection.pdf)
 
 ### 4. Preparing VCF for all n1161 samples and subset into three groups: n1149, n1141, n959
 
@@ -314,7 +314,7 @@ module load r
 Rscript PCA_plot.R
 ```
 
-Additional `caster` tree running using 4D VCF
+##### Additional `caster` tree running using 4D VCF
 ```
 vcf=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/06_n1149_4d_maf005/n1149.AhDh.miss.bi.maf005.rename.id.4d.recode.vcf
 python /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/vcf2phylip.py -i $vcf -f
@@ -363,7 +363,7 @@ module load r
 Rscript ../PCA_plot.R
 ```
 
-Additional `caster` tree running using 4D VCF
+##### Additional `caster` tree running using 4D VCF
 ```
 vcf=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/07_n1141_4d_maf005/n1141.AhDh.miss.bi.maf005.rename.id.4d.recode.vcf
 python /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/vcf2phylip.py -i $vcf -f
@@ -414,204 +414,85 @@ module load r
 Rscript ../PCA_plot.R
 ```
 
-Additional `caster` tree running using 4D VCF
+##### Additional `caster` tree running using 4D VCF
 ```
 vcf=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/08_n959_4d_maf005/n959.AhDh.miss.bi.maf005.rename.id.4d.recode.vcf
 python /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/vcf2phylip.py -i $vcf -f
 /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/caster-site -t 30 --ambiguity 1 -i n959.AhDh.miss.bi.maf005.rename.id.4d.recode.min4.fasta -o n959.4d.maf005.caster.tre 2>LOG_FILE
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-##### 2.2 Combine n1140 samples with last n9 samples to make it to n1149 samples and filter chrm by chrm
+##### 4.3.5 For n959 no LD and no 4D sites, kept sites with `MAF > 5%` 
 ```
-#!/bin/bash
-#SBATCH --nodes=1
-#SBATCH --cpus-per-task=30
-#SBATCH --mem=150G
-#SBATCH --time=2-00:00:00
-#SBATCH --mail-user=weixuan@iastate.edu
-#SBATCH --mail-type=ALL
-#SBATCH --output="job.n1149.%J.out"
-#SBATCH --job-name="pan_n1149"
-#SBATCH --array=2-13
-
-seq=$(printf %02d ${SLURM_ARRAY_TASK_ID})
-echo "$seq"
-
-n9vcf=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/final.joint.vcf.gz
-output=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/
-
-ml vcftools bcftools
-
-cd $output
-
-bcftools view --threads 30 --regions A"$seq" $n9vcf -Oz -o n9_A$seq.vcf.gz
-bcftools view --threads 30 --regions D"$seq" $n9vcf -Oz -o n9_D$seq.vcf.gz
-
-module load parallel/20220522-sxcww47
-
-parallel tabix {} ::: n9_*$seq.vcf.gz
-
-cd $output/n1149/
-
-bcftools merge \
-/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Joint_VCF/A$seq.vcf.gz \
-/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/n9_A$seq.vcf.gz \
--Oz -o n1149.A$seq.vcf.gz --threads 30
-
-bcftools merge \
-/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Joint_VCF/D$seq.vcf.gz \
-/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/n9_D$seq.vcf.gz \
--Oz -o n1149.D$seq.vcf.gz --threads 30
-
-vcftools --gzvcf n1149.A$seq.vcf.gz --remove-indels \
---max-missing-count 5 --min-alleles 2 --max-alleles 2 \
---min-meanDP 10 --max-meanDP 100 \
---mac 2 --recode --recode-INFO-all --out n1149.A$seq.miss.bi
-
-vcftools --gzvcf n1149.D$seq.vcf.gz --remove-indels \
---max-missing-count 5 --min-alleles 2 --max-alleles 2 \
---min-meanDP 10 --max-meanDP 100 \
---mac 2 --recode --recode-INFO-all --out n1149.D$seq.miss.bi
-
-parallel bgzip {} ::: n1149.*$seq.miss.bi.recode.vcf
-parallel tabix {} ::: n1149.*$seq.miss.bi.recode.vcf.gz
-
-rename=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Additionaln9VCF/n1149/n1149newname.txt
-
-bcftools reheader --threads 30 -s $rename n1149.A$seq.miss.bi.recode.vcf.gz -o n1149.A$seq.miss.bi.rename.vcf.gz
-bcftools annotate --threads 30 --set-id +"%CHROM:%POS:%REF:%ALT" n1149.A$seq.miss.bi.rename.vcf.gz  -Oz -o n1149.A$seq.miss.bi.rename.id.vcf.gz
-
-bcftools reheader --threads 30 -s $rename n1149.D$seq.miss.bi.recode.vcf.gz -o n1149.D$seq.miss.bi.rename.vcf.gz
-bcftools annotate --threads 30 --set-id +"%CHROM:%POS:%REF:%ALT" n1149.D$seq.miss.bi.rename.vcf.gz  -Oz -o n1149.D$seq.miss.bi.rename.id.vcf.gz
-
-parallel tabix {} ::: n1149.*$seq.miss.bi.rename.id.vcf.gz
-
-vcftools --gzvcf n1149.A$seq.miss.bi.rename.id.vcf.gz --missing-indv --out outmiss.n1149.A$seq
-vcftools --gzvcf n1149.D$seq.miss.bi.rename.id.vcf.gz --missing-indv --out outmiss.n1149.D$seq
-
-vcftools --gzvcf n1149.A$seq.miss.bi.rename.id.vcf.gz --maf 0.005  --recode --recode-INFO-all --out n1149.A$seq.miss.bi.rename.id.maf
-vcftools --gzvcf n1149.D$seq.miss.bi.rename.id.vcf.gz --maf 0.005  --recode --recode-INFO-all --out n1149.D$seq.miss.bi.rename.id.maf
-
-parallel bgzip {} ::: n1149.*$seq.miss.bi.rename.id.maf.recode.vcf
-parallel tabix {} ::: n1149.*$seq.miss.bi.rename.id.maf.recode.vcf.gz
-
-cat outmiss* | awk '{count[$1]++; sum2[$1]+=$2; sum4[$1]+=$4}
-     END {for (k in count) print k, count[k], sum2[k], sum4[k]}' file.txt | sort -k1,1
-
-```
-
-
-
-##### 2.3 Add back all n1149 samples and start to build PCA
-
-```
-#!/bin/bash
-#SBATCH --nodes=1
-#SBATCH --cpus-per-task=30
-#SBATCH --mem=200G 
-#SBATCH --time=2-00:00:00
-#SBATCH --mail-user=weixuan@iastate.edu
-#SBATCH --mail-type=ALL
-#SBATCH --open-mode=append
-#SBATCH --output="job.n1149.%J.out"
-#SBATCH --job-name="n1149"
-
-
-cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/03_Additionaln9VCF/n1149
-
-module load  picard/2.26.2-ufzi2of
-
-picard GatherVcfs \
-$(for vcf in *.miss.bi.rename.id.maf.recode.vcf.gz; do echo -I "$vcf"; done) \
--O /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/n1149.AhDh.miss.bi.rename.id.maf.vcf.gz
-
-cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/
-
-vcf=n1149.AhDh.miss.bi.rename.id.maf.vcf.gz
-output=n1149
-
-module load plink/1.90b6.21
-
-#Filtering LD by Plink 
-/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf  \
---indep-pairwise 50 10 0.1 --allow-extra-chr --const-fid \
---out $output
-
-/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --extract $output.prune.in  \
---make-bed --allow-extra-chr --const-fid --out $output \
---recode vcf-iid --vcf $vcf
-
-/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf --allow-extra-chr --const-fid \
---extract $output.prune.in --recode \
---make-bed --genome --pca 20 var-wts --distance square 1-ibs --out $output
-
-paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
-
-module load r
-
-Rscript PCA_plot.R
-
-```
-check the output [n1149_PCA_tree_wholegenomeSNP.pdf](https://github.com/WeixuanPlant/JingPangenome/blob/main/BPS1149RefGenome/n1149_PCA_tree_wholegenomeSNP.pdf)
-
-##### 2.4 Adding back all n1149 samples and start to build PCA
-
-```
-cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/4dsites
-
+output=n959.no4d.nold
 module load vcftools
 
-bedfile=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/00_BPS1149/degenotate-out/degeneracy-all-sites-sort.bed
-output=n1149
+vcftools --gzvcf /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/02_n959_maf0005/n959.AhDh.miss.bi.maf0005.rename.id.vcf.gz  \
+--maf 0.05 --recode --recode-INFO-all --out $output.AhDh.miss.bi.maf005.rename
 
-vcftools --gzvcf /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_pcanjtree/n1149.AhDh.miss.bi.rename.id.maf.vcf.gz \
---bed $bedfile --recode --recode-INFO-all --out n1149.AhDh.miss.bi.rename.id.maf.4d
+vcf=$output.AhDh.miss.bi.maf005.rename.recode.vcf
 
-
-module load plink/1.90b6.21
-
-vcf=n1149.AhDh.miss.bi.rename.id.maf.4d.recode.vcf
-output=n1149.4d
-
-#Filtering LD by Plink 
-/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf  \
---indep-pairwise 50 10 0.1 --allow-extra-chr --const-fid \
---out $output
-
-/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --extract $output.prune.in  \
---make-bed --allow-extra-chr --const-fid --out $output \
---recode vcf-iid --vcf $vcf
-
-/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf --allow-extra-chr --const-fid \
---extract $output.prune.in --recode \
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 10 --vcf $vcf \
+--allow-extra-chr --const-fid --recode \
 --make-bed --genome --pca 20 var-wts --distance square 1-ibs --out $output
 
 paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
 
 module load r
-
 Rscript PCA_plot.R
+```
+**INSERT PDF Here**
 
+### 5. Genetic structure analysis for n1141 and n959 via LEA
+#### 5.1 Convert PLINK `ped` format into `geno` and `lfmm` format using script [step1PCA_LEA3.R](https://github.com/WeixuanPlant/JingPangenome/blob/main/BPS1149RefGenome/step1PCA_LEA3.R)
+```
+module load r
 
-echo "Original:" $(zgrep -cv "#" n1149.AhDh.miss.bi.rename.id.maf.vcf.gz)
-echo "4d recode:" $(grep -cv "#" n1149.AhDh.miss.bi.rename.id.maf.4d.recode.vcf)
-echo "4d vcf:" $(grep -cv "#" n1149.4d.vcf)
+Rscript step1PCA_LEA3.R
+
+cut -d ' ' -f 2 *.ped > samplename.txt
+```
+
+#### 5.2 Running LEA from K = 1 to K = 40 as array (40 array), and each K replicated for 10 times using script [step2_run_snmfparallele.R](https://github.com/WeixuanPlant/JingPangenome/blob/main/BPS1149RefGenome/step2_run_snmfparallele.R)
+```
+#SBATCH --array=1-40
+
+module load r
+
+K_values=${SLURM_ARRAY_TASK_ID}
+echo "Running LEA with K=$K_values"
+mkdir -p "snmf_results/snmf_K${K_values}"
+
+cd snmf_results/snmf_K${K_values}
+
+cp /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/07_n1141_4d_maf005/noLD/LEA/n1141.4d.nold.geno ./
+Rscript /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/07_n1141_4d_maf005/noLD/LEA/step2_run_snmfparallele.R "$K_values"
+```
+
+#### 5.3 Combining the outputs of different Ks into one 
+```
+module load r
+
+R
+### below should be done in R
+library(LEA)
+library(tidyverse)
+library(hues)
+library(parallel)
+library(ggplot2)
+
+for (K in 2:40) { 
+project_path <- file.path(paste0("snmf_K", K), "n1141.4d.nold.snmfProject") 
+combinedProject <- combine.snmfProject("snmf_K1/n1141.4d.nold.snmfProject", project_path)}
+
+cut -d ' ' -f 2 *.ped > samplename.txt
+```
+
+#### 5.4 make the final plot using [step3_LEA_plot.R](https://github.com/WeixuanPlant/JingPangenome/blob/main/BPS1149RefGenome/step3_LEA_plot.R)
 
 ```
+module load r
+Rscript step3_LEA_plot.R
+```
+
+LEA output for n1141: [View PDF](./n1141_4D_noLD_LEA6_Krun_structure.pdf)
+LEA output for n959: [View PDF](./n959_4d_noLD_LEA6_Krun_structure.pdf)
