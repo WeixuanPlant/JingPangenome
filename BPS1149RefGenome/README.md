@@ -163,7 +163,7 @@ paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
 
 module load r
 ```
-
+[![PDF preview](images/marr_pic.jpg)](./n1161_badsamplesSelection.pdf)
 
 ### 4. Preparing VCF for all n1161 samples and subset into three groups: n1149, n1141, n959
 
