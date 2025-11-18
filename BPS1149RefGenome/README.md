@@ -48,8 +48,7 @@ b4d88854b3c48ee34bbf9692f39d6510  BPS1149.genome.fa
 5953cfdd1f5cfa30640d6dfa2a1b8423  BPS1149-1_genome.gene.gff3
 2ce608ae12aff7ab9da57ab507676601  BPS1149-1_genome.gene.HC.gff3
 ```
-
-
+#
 ### 2. Selecting the 4D (4-fold netural) degenerated sites using [degenotate](https://github.com/harvardinformatics/degenotate)
 
 #### 2.1 For BPS1149 all genes
@@ -79,24 +78,211 @@ awk '$5 == 4' degeneracy-all-sites.bed | sort -k1,1V -k2,2n > degeneracy-all-sit
 ```
 
 There are intotal `50,943,404` 4-folded degenerated sites in BPS1149 reference genome for both HC and LC genes ('high confident' vs 'low confident'), and only HC counts for 21,924,857 sites. 
+#
 
+### 3. For all **n1161** samples
+#### 3.1 Mergeing all n1161 VCFs from all three datasets 
 
-
-#### 2. Mergeing BPS1149 by chromosome and by sample
-##### 2.1 First, `GatherVcfs` from 1140 samples
 ```
-cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/Joint_VCF
+bcftools merge \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/01_Joint_VCF//A$seq.vcf.gz \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/03_Additionaln9VCF/n9_A$seq.vcf.gz \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_12sample/n12_A$seq.vcf.gz \
+-Oz -o n1161.A$seq.vcf.gz --threads 30
 
-module load picard/2.26.2-ufzi2of
+bcftools merge \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/01_Joint_VCF//D$seq.vcf.gz \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/03_Additionaln9VCF/n9_D$seq.vcf.gz \
+/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_12sample/n12_D$seq.vcf.gz \
+-Oz -o n1161.D$seq.vcf.gz --threads 30
+```
+
+#### 3.2 Filtering biallelic sites from n1161 samples for PCA and NJ reconstruction
+```
+vcftools --gzvcf n1161.A$seq.vcf.gz --remove-indels \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--maf 0.005 \
+--mac 2 --recode --recode-INFO-all --out n1161.A$seq.miss.bi.maf
+
+vcftools --gzvcf n1161.D$seq.vcf.gz --remove-indels \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--maf 0.005 \
+--mac 2 --recode --recode-INFO-all --out n1161.D$seq.miss.bi.maf
+
+parallel bgzip -f {} ::: n1161.*$seq.miss.bi.maf.recode.vcf
+parallel tabix {} ::: n1161.*$seq.miss.bi.maf.recode.vcf.gz
+
+rename=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/04_12sample/n1161newname.txt
+
+bcftools reheader --threads 30 -s $rename n1161.A$seq.miss.bi.maf.recode.vcf.gz -o n1161.A$seq.miss.bi.maf.rename.vcf.gz
+bcftools annotate --threads 30 --set-id +"%CHROM:%POS:%REF:%ALT" n1161.A$seq.miss.bi.maf.rename.vcf.gz  -Oz -o n1161.A$seq.miss.bi.maf.rename.id.vcf.gz
+
+bcftools reheader --threads 30 -s $rename n1161.D$seq.miss.bi.maf.recode.vcf.gz -o n1161.D$seq.miss.bi.maf.rename.vcf.gz
+bcftools annotate --threads 30 --set-id +"%CHROM:%POS:%REF:%ALT" n1161.D$seq.miss.bi.maf.rename.vcf.gz  -Oz -o n1161.D$seq.miss.bi.maf.rename.id.vcf.gz
+
+rm n1161.A$seq.miss.bi.maf.recode.vcf.gz
+rm n1161.D$seq.miss.bi.maf.recode.vcf.gz
+
+rm n1161.A$seq.miss.bi.maf.rename.vcf.gz
+rm n1161.D$seq.miss.bi.maf.rename.vcf.gz
+
+parallel tabix {} ::: n1161.*$seq.miss.bi.maf.rename.id.vcf.gz
+```
+
+#### 3.3 We first checked the genetic structure of all n1161 samples by PCA.
+```
+module load  picard/2.26.2-ufzi2of
 
 picard GatherVcfs \
-$(for vcf in *.vcf.gz; do echo -I "$vcf"; done) \
--O n1140.AhDh.vcf.gz
+$(for vcf in n1161.*.miss.bi.maf.rename.id.vcf.gz; do echo -I "$vcf"; done) \
+-O /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/05_pcanjtree/n1161.AhDh.miss.bi.maf.rename.id.vcf.gz
 
-tabix n1140.AhDh.vcf.gz # single thread or
-# bcftools index --threads 16 -t raw.vcf.gz   # TBI index
+cd /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/05_pcanjtree/
+
+vcf=n1161.AhDh.miss.bi.maf.rename.id.vcf.gz
+output=n1161
+
+module load plink/1.90b6.21
+
+#Filtering LD by Plink 
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf  \
+--indep-pairwise 50 10 0.1 --allow-extra-chr --const-fid \
+--out $output
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --extract $output.prune.in  \
+--make-bed --allow-extra-chr --const-fid --out $output \
+--recode vcf-iid --vcf $vcf
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf --allow-extra-chr --const-fid \
+--extract $output.prune.in --recode \
+--make-bed --genome --pca 20 var-wts --distance square 1-ibs --out $output
+
+paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
+
+module load r
+```
+
+### 4. Preparing VCF for all n1161 samples and subset into three groups: n1149, n1141, n959
+
+#### 4.1 From the above PCA and NJ tree, we first identified n12 samples being **BAD samples**, and remained n1149 samples; Moreover, we also excluded all bad and outgroups samples from n1161 and resulted n1141; Last, we only kept all AD1 related linages (n959) in the VCF and removed all AD2 and AD5 as well.
 
 ```
+1. n1149 (AD1, AD6, AD7, AD2, AD5, AD3, AD4) = total n1161 - bad n12 samples;  
+2. n1141 (AD1, AD6, AD7, AD2, AD5) = toal n1161 - bad 12 samples - outgroup n8 (AD3, AD4);
+3. n959 (AD1, AD6, AD7) = toal n1161 - bad 12 samples - outgroup n8 (AD3, AD4) - n182 (AD2, AD5). 
+```
+
+```
+seq=$(printf %02d ${SLURM_ARRAY_TASK_ID})
+echo "$seq"
+
+outputdir=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/05_n1161
+set1=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/05_n1161/set1removelist_n12_new.txt
+set2=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/05_n1161/set2removelist_n20_new.txt
+set3=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/05_n1161/set3removelist_n202_new.txt
+
+#grep -E 'Gb_|Gd' n1161newname.txt | cut -f1 > tmp
+#cat tmp set2removelist.txt | sort | uniq > set3removelist.txt
+
+
+ml vcftools bcftools
+module load parallel/20220522-sxcww47
+
+cd $outputdir
+
+outputset1=n1149
+
+vcftools --gzvcf n1161.A$seq.vcf.gz --remove-indels \
+--remove $set1 \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--maf 0.005 \
+--mac 2 --recode --recode-INFO-all --out $outputset1.A$seq.miss.bi.maf0005
+
+vcftools --gzvcf n1161.D$seq.vcf.gz --remove-indels \
+--remove $set1 \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--maf 0.005 \
+--mac 2 --recode --recode-INFO-all --out $outputset1.D$seq.miss.bi.maf0005
+
+
+outputset2=n1141
+
+vcftools --gzvcf n1161.A$seq.vcf.gz --remove-indels \
+--remove $set2 \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--maf 0.005 \
+--mac 2 --recode --recode-INFO-all --out $outputset2.A$seq.miss.bi.maf0005
+
+vcftools --gzvcf n1161.D$seq.vcf.gz --remove-indels \
+--remove $set2 \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--maf 0.005 \
+--mac 2 --recode --recode-INFO-all --out $outputset2.D$seq.miss.bi.maf0005
+
+
+outputset3=n959
+
+vcftools --gzvcf n1161.A$seq.vcf.gz --remove-indels \
+--remove $set3 \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--maf 0.005 \
+--mac 2 --recode --recode-INFO-all --out $outputset3.A$seq.miss.bi.maf0005
+
+vcftools --gzvcf n1161.D$seq.vcf.gz --remove-indels \
+--remove $set3 \
+--max-missing-count 5 --min-alleles 2 --max-alleles 2 \
+--min-meanDP 10 --max-meanDP 100 \
+--maf 0.005 \
+--mac 2 --recode --recode-INFO-all --out $outputset3.D$seq.miss.bi.maf0005
+
+parallel bgzip -f {} ::: *.*$seq.miss.bi.maf0005.recode.vcf
+parallel tabix {} ::: *.*$seq.miss.bi.maf0005.recode.vcf.gz
+
+
+rename=$outputdir/n1161newname.txt
+
+bcftools reheader --threads 10 -s $rename $outputset1.A$seq.miss.bi.maf0005.recode.vcf.gz -o $outputset1.A$seq.miss.bi.maf0005.rename.vcf.gz
+bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset1.A$seq.miss.bi.maf0005.rename.vcf.gz  -Oz -o $outputset1.A$seq.miss.bi.maf0005.rename.id.vcf.gz
+
+bcftools reheader --threads 10 -s $rename $outputset1.D$seq.miss.bi.maf0005.recode.vcf.gz -o $outputset1.D$seq.miss.bi.maf0005.rename.vcf.gz
+bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset1.D$seq.miss.bi.maf0005.rename.vcf.gz  -Oz -o $outputset1.D$seq.miss.bi.maf0005.rename.id.vcf.gz
+
+bcftools reheader --threads 10 -s $rename $outputset2.A$seq.miss.bi.maf0005.recode.vcf.gz -o $outputset2.A$seq.miss.bi.maf0005.rename.vcf.gz
+bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset2.A$seq.miss.bi.maf0005.rename.vcf.gz  -Oz -o $outputset2.A$seq.miss.bi.maf0005.rename.id.vcf.gz
+
+bcftools reheader --threads 10 -s $rename $outputset2.D$seq.miss.bi.maf0005.recode.vcf.gz -o $outputset2.D$seq.miss.bi.maf0005.rename.vcf.gz
+bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset2.D$seq.miss.bi.maf0005.rename.vcf.gz  -Oz -o $outputset2.D$seq.miss.bi.maf0005.rename.id.vcf.gz
+
+
+bcftools reheader --threads 10 -s $rename $outputset3.A$seq.miss.bi.maf0005.recode.vcf.gz -o $outputset3.A$seq.miss.bi.maf0005.rename.vcf.gz
+bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset3.A$seq.miss.bi.maf0005.rename.vcf.gz  -Oz -o $outputset3.A$seq.miss.bi.maf0005.rename.id.vcf.gz
+
+bcftools reheader --threads 10 -s $rename $outputset3.D$seq.miss.bi.maf0005.recode.vcf.gz -o $outputset3.D$seq.miss.bi.maf0005.rename.vcf.gz
+bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset3.D$seq.miss.bi.maf0005.rename.vcf.gz  -Oz -o $outputset3.D$seq.miss.bi.maf0005.rename.id.vcf.gz
+
+
+rm *.A$seq.miss.bi.maf0005.recode.vcf.gz*
+rm *.D$seq.miss.bi.maf0005.recode.vcf.gz*
+
+rm *.A$seq.miss.bi.maf0005.rename.vcf.gz*
+rm *.D$seq.miss.bi.maf0005.rename.vcf.gz*
+
+parallel tabix {} ::: *.*$seq.miss.bi.maf0005.rename.id.vcf.gz
+
+```
+
+
+
+
+
+
 
 ##### 2.2 Combine n1140 samples with last n9 samples to make it to n1149 samples and filter chrm by chrm
 ```
