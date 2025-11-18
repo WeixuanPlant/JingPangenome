@@ -40,16 +40,12 @@ job.n1161.7695826.out   n12_A01.vcf.gz.tbi     n12_A06.vcf.gz.tbi  n12_A11.vcf.g
 job.n1161.7695827.out   n12_A02.vcf.gz         n12_A07.vcf.gz      n12_A12.vcf.gz      n12_D04.vcf.gz      n12_D09.vcf.gz      splitvcf.sh
 ```
 
-#### rename the VCF using "all.wild.cotton.txt"
+#### The reference genome BPS1149 and two annotation files for all predicted genes and High Confident (HC) genes were received from Jing
 ```
 >md5sum *
-5953cfdd1f5cfa30640d6dfa2a1b8423  BPS1149-1_genome.gene.gff3
 b4d88854b3c48ee34bbf9692f39d6510  BPS1149.genome.fa
-
-0041a3deba45e7478d878e4ed1b33735  final.joint.vcf.gz
-1bd8304def803c377443068a6cb9e5a3  final.joint.vcf.gz.tbi
-
-sort -k2,2 -u all.wild.cotton.txt  > all.wild.cotton.sortuniq.txt
+5953cfdd1f5cfa30640d6dfa2a1b8423  BPS1149-1_genome.gene.gff3
+2ce608ae12aff7ab9da57ab507676601  BPS1149-1_genome.gene.HC.gff3
 ```
 
 #### 1. selecting the 4-fold degenerated netural sites using [degenotate](https://github.com/harvardinformatics/degenotate)
