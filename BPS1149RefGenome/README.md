@@ -79,7 +79,6 @@ awk '$5 == 4' degeneracy-all-sites.bed | sort -k1,1V -k2,2n > degeneracy-all-sit
 
 There are intotal `50,943,404` 4-folded degenerated sites in BPS1149 reference genome for both HC and LC genes ('high confident' vs 'low confident'), and only HC counts for 21,924,857 sites. 
 #
-
 ### 3. For all **n1161** samples
 #### 3.1 Mergeing all n1161 VCFs from all three datasets 
 
@@ -164,7 +163,7 @@ paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
 module load r
 ```
 NJ tree for n1161 to select back samples: [View PDF](./n1161_badsamplesSelection.pdf)
-
+#
 ### 4. Preparing VCF for all n1161 samples and subset into three groups: n1149, n1141, n959
 
 #### 4.1 From the above PCA and NJ tree, we first identified n12 samples being **BAD samples**, and remained n1149 samples; Moreover, we also excluded all bad and outgroups samples from n1161 and resulted n1141; Last, we only kept all AD1 related linages (n959) in the VCF and removed all AD2 and AD5 as well.
@@ -441,7 +440,7 @@ module load r
 Rscript PCA_plot.R
 ```
 **INSERT PDF Here**
-
+#
 ### 5. Genetic structure analysis for n1141 and n959 via LEA
 #### 5.1 Convert PLINK `ped` format into `geno` and `lfmm` format using script [step1PCA_LEA3.R](https://github.com/WeixuanPlant/JingPangenome/blob/main/BPS1149RefGenome/step1PCA_LEA3.R)
 ```
@@ -493,6 +492,7 @@ cut -d ' ' -f 2 *.ped > samplename.txt
 module load r
 Rscript step3_LEA_plot.R
 ```
-
+#
+### 6. VCF filtering for GWAS samples
 
 
