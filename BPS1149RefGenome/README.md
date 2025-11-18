@@ -163,7 +163,7 @@ paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
 
 module load r
 ```
-[![PDF preview](images/marr_pic.jpg)](./n1161_badsamplesSelection.pdf)
+[View PDF](./n1161_badsamplesSelection.pdf)
 
 ### 4. Preparing VCF for all n1161 samples and subset into three groups: n1149, n1141, n959
 
@@ -268,7 +268,6 @@ bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset3.A$s
 bcftools reheader --threads 10 -s $rename $outputset3.D$seq.miss.bi.maf0005.recode.vcf.gz -o $outputset3.D$seq.miss.bi.maf0005.rename.vcf.gz
 bcftools annotate --threads 10 --set-id +"%CHROM:%POS:%REF:%ALT" $outputset3.D$seq.miss.bi.maf0005.rename.vcf.gz  -Oz -o $outputset3.D$seq.miss.bi.maf0005.rename.id.vcf.gz
 
-
 rm *.A$seq.miss.bi.maf0005.recode.vcf.gz*
 rm *.D$seq.miss.bi.maf0005.recode.vcf.gz*
 
@@ -295,11 +294,143 @@ $(for vcf in n959.*.miss.bi.maf0005.rename.id.vcf.gz; do echo -I "$vcf"; done) \
 -O $outputdir/$output.AhDh.miss.bi.maf0005.rename.id.vcf.gz
 ```
 
-#### 4.3
+#### 4.3 After checking the outputs carefully, we decideced not to include the LD prune-in filter in VCF filter, due to high proportions of Cultivars/early-domesticated (Landrace1/2) in our datasets.
+
+##### 4.3.1 For n1149 no LD but with 4D sites, kept sites with `MAF > 5%` 
+```
+bedfile=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/00_BPS1149/degenotate-out_HC/degeneracy-all-sites-sort.bed
+
+vcftools --gzvcf /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/00_n1149_maf0005/n1149.AhDh.miss.bi.maf0005.rename.id.vcf.gz \
+--bed $bedfile --maf 0.05 --recode --recode-INFO-all --out $output.AhDh.miss.bi.maf005.rename.id.4d
+
+vcf=n1149.AhDh.miss.bi.maf005.rename.id.4d.recode.vcf
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 10 --vcf $vcf --allow-extra-chr --const-fid --recode \
+--make-bed --genome --pca 20 var-wts --distance square 1-ibs --out $output
+
+paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
+
+module load r
+Rscript PCA_plot.R
+```
+
+Additional `caster` tree running using 4D VCF
+```
+vcf=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/06_n1149_4d_maf005/n1149.AhDh.miss.bi.maf005.rename.id.4d.recode.vcf
+python /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/vcf2phylip.py -i $vcf -f
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/caster-site -t 30 --ambiguity 1 -i n1149.AhDh.miss.bi.maf005.rename.id.4d.recode.min4.fasta -o n1149.4d.maf005.caster.tre 2>LOG_FILE
+```
+
+##### 4.3.2 For n1149 no LD and no 4D sites, kept sites with `MAF > 5%` 
+```
+output=n1149.no4d.nold
+module load vcftools
+
+vcftools --gzvcf /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/00_n1149_maf0005/n1149.AhDh.miss.bi.maf0005.rename.id.vcf.gz \
+--maf 0.05 --recode --recode-INFO-all --out $output.AhDh.miss.bi.maf005.rename
+
+vcf=$output.AhDh.miss.bi.maf005.rename.recode.vcf
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf \
+--allow-extra-chr --const-fid --recode \
+--make-bed --genome --pca 20 var-wts --distance square 1-ibs --out $output
+
+paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
+
+module load r
+Rscript PCA_plot.R
+```
+
+##### 4.3.3 For n1141 no LD but with 4D sites, kept sites with `MAF > 5%` 
+```
+bedfile=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/00_BPS1149/degenotate-out_HC/degeneracy-all-sites-sort.bed
+outputdir=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/07_n1141_4d_maf005
+output=n1141
+
+module load vcftools
+
+vcftools --gzvcf /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/01_n1141_maf0005/n1141.AhDh.miss.bi.maf0005.rename.id.vcf.gz \
+--bed $bedfile --maf 0.05 --recode --recode-INFO-all --out $output.AhDh.miss.bi.maf005.rename.id.4d
+
+vcf=../n1141.AhDh.miss.bi.maf005.rename.id.4d.recode.vcf
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 10 --vcf $vcf --allow-extra-chr --const-fid --recode \
+--make-bed --genome --pca 20 var-wts --distance square 1-ibs --out $output
+
+paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
+
+module load r
+Rscript ../PCA_plot.R
+```
+
+Additional `caster` tree running using 4D VCF
+```
+vcf=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/07_n1141_4d_maf005/n1141.AhDh.miss.bi.maf005.rename.id.4d.recode.vcf
+python /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/vcf2phylip.py -i $vcf -f
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/caster-site -t 30 --ambiguity 1 -i n1141.AhDh.miss.bi.maf005.rename.id.4d.recode.min4.fasta -o n1141.4d.maf005.caster.tre 2>LOG_FILE
+```
+
+##### 4.3.4 For n1141 no LD and no 4D sites, kept sites with `MAF > 5%` 
+```
+output=n1141.no4d.nold
+module load vcftools
+
+vcftools --gzvcf /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/01_n1141_maf0005/n1141.AhDh.miss.bi.maf0005.rename.id.vcf.gz \
+--maf 0.05 --recode --recode-INFO-all --out $output.AhDh.miss.bi.maf005.rename
+
+vcf=$output.AhDh.miss.bi.maf005.rename.recode.vcf
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 30 --vcf $vcf \
+--allow-extra-chr --const-fid --recode \
+--make-bed --genome --pca 20 var-wts --distance square 1-ibs --out $output
+
+paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
+
+module load r
+Rscript PCA_plot.R
+```
+
+##### 4.3.5 For n959 no LD but with 4D sites, kept sites with `MAF > 5%` 
+```
+bedfile=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/00_BPS1149/degenotate-out_HC/degeneracy-all-sites-sort.bed
+outputdir=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/08_n959_4d_maf005
+output=n959
+
+cd $outputdir
+
+module load vcftools
+
+vcftools --gzvcf /lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/02_n959_maf0005/n959.AhDh.miss.bi.maf0005.rename.id.vcf.gz \
+--bed $bedfile --maf 0.05 --recode --recode-INFO-all --out $output.AhDh.miss.bi.maf005.rename.id.4d
+
+vcf=../n959.AhDh.miss.bi.maf005.rename.id.4d.recode.vcf
+
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/plink --threads 10 --vcf $vcf --allow-extra-chr --const-fid --recode \
+--make-bed --genome --pca 20 var-wts --distance square 1-ibs --out $output
+
+paste -d '\t'  $output.mdist.id $output.mdist >  $output.distmatrix
+
+module load r
+Rscript ../PCA_plot.R
+```
+
+Additional `caster` tree running using 4D VCF
+```
+vcf=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/06_PCA_NJtree/08_n959_4d_maf005/n959.AhDh.miss.bi.maf005.rename.id.4d.recode.vcf
+python /lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/vcf2phylip.py -i $vcf -f
+/lustre/hdd/LAS/jfw-lab/weixuan/00_BioinformaticTools/ASTER/bin/caster-site -t 30 --ambiguity 1 -i n959.AhDh.miss.bi.maf005.rename.id.4d.recode.min4.fasta -o n959.4d.maf005.caster.tre 2>LOG_FILE
 ```
 
 
-```
+
+
+
+
+
+
+
+
+
 
 
 
