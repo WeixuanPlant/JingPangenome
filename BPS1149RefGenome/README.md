@@ -604,3 +604,67 @@ $(for vcf in n579*.vcf.gz; do echo -I "$vcf"; done) \
 
 tabix n579.bi.maf001.vcf.gz
 ```
+
+```
+#!/bin/bash
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=30
+#SBATCH --mem=150G
+#SBATCH --time=1-00:00:00
+#SBATCH --mail-user=weixuan@iastate.edu
+#SBATCH --mail-type=ALL
+#SBATCH --output="job.n1149.%J.out"
+#SBATCH --job-name="pan_n1149"
+#SBATCH --array=1-13
+
+seq=$(printf %02d ${SLURM_ARRAY_TASK_ID})
+echo "$seq"
+
+#cat n419_subsample.txt n160_subsetlist.txt > n579_samplelist.txt
+#grep -w -F -f n579_samplelist.txt n1161newname.txt > subsetn579.txt
+#grep -w -F -f n579_samplelist.txt n1161newname.txt | grep 'Cultivar' | cut -f1 > subsetn419.txt
+
+Dir=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/05_n1161
+output=/lustre/hdd/LAS/jfw-lab/weixuan/11_JingPangenome/01_BPS1149ref/old_06_pcanjtree/n579
+
+ml bcftools vcftools
+mkdir -p n160vcf
+
+vcftools \
+    --gzvcf $Dir/n1161.A$seq.vcf.gz \
+    --keep n160_subsetlist.txt \
+    --remove-indels \
+    --min-alleles 2 \
+    --max-alleles 2 \
+    --max-missing 1 \
+    --maf 0.01 \
+    --recode --recode-INFO-all \
+    --out $output/n160vcf/n160.A$seq.bi.maf001
+
+vcftools \
+    --gzvcf $Dir/n1161.D$seq.vcf.gz \
+    --keep n160_subsetlist.txt \
+    --remove-indels \
+    --min-alleles 2 \
+    --max-alleles 2 \
+    --max-missing 1 \
+    --maf 0.01 \
+    --recode --recode-INFO-all \
+    --out $output/n160vcf/n160.D$seq.bi.maf001
+
+cd $output/n160vcf
+
+module load parallel/20220522-sxcww47
+parallel bgzip -f {} ::: n160.*$seq.bi.maf001.recode.vcf
+parallel tabix {} ::: n160.*$seq.bi.maf001.recode.vcf.gz
+
+```
+```
+module load  picard/2.26.2-ufzi2of
+
+picard GatherVcfs \
+$(for vcf in n160*.vcf.gz; do echo -I "$vcf"; done) \
+-O n160.bi.maf001.vcf.gz
+
+tabix n160.bi.maf001.vcf.gz
+```
