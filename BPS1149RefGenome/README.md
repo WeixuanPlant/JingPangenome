@@ -546,6 +546,8 @@ module load  picard/2.26.2-ufzi2of
 picard GatherVcfs \
 $(for vcf in n419*.vcf.gz; do echo -I "$vcf"; done) \
 -O n419.bi.maf001.vcf.gz
+
+tabix n419.bi.maf001.vcf.gz
 ```
 
 #### 6.2 n579 sample biallelic SNP filtering without missing data, and MAF > 1%
@@ -597,6 +599,8 @@ parallel tabix {} ::: n579.*$seq.bi.maf001.recode.vcf.gz
 module load  picard/2.26.2-ufzi2of
 
 picard GatherVcfs \
-$(for vcf in n419*.vcf.gz; do echo -I "$vcf"; done) \
--O n419.bi.maf001.vcf.gz
+$(for vcf in n579*.vcf.gz; do echo -I "$vcf"; done) \
+-O n579.bi.maf001.vcf.gz
+
+tabix n579.bi.maf001.vcf.gz
 ```
