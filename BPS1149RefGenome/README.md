@@ -497,15 +497,6 @@ Rscript step3_LEA_plot.R
 
 #### 6.1 n419 sample biallelic SNP filtering without missing data, and MAF > 1%
 ```
-#!/bin/bash
-#SBATCH --nodes=1
-#SBATCH --cpus-per-task=30
-#SBATCH --mem=150G
-#SBATCH --time=1-00:00:00
-#SBATCH --mail-user=weixuan@iastate.edu
-#SBATCH --mail-type=ALL
-#SBATCH --output="job.n1149.%J.out"
-#SBATCH --job-name="pan_n1149"
 #SBATCH --array=1-13
 
 seq=$(printf %02d ${SLURM_ARRAY_TASK_ID})
@@ -549,19 +540,16 @@ module load parallel/20220522-sxcww47
 parallel bgzip -f {} ::: n419.*$seq.bi.maf001.recode.vcf
 parallel tabix {} ::: n419.*$seq.bi.maf001.recode.vcf.gz
 ```
+```
+module load  picard/2.26.2-ufzi2of
 
+picard GatherVcfs \
+$(for vcf in n419*.vcf.gz; do echo -I "$vcf"; done) \
+-O n419.bi.maf001.vcf.gz
+```
 
 #### 6.2 n579 sample biallelic SNP filtering without missing data, and MAF > 1%
 ```
-#!/bin/bash
-#SBATCH --nodes=1
-#SBATCH --cpus-per-task=30
-#SBATCH --mem=150G
-#SBATCH --time=1-00:00:00
-#SBATCH --mail-user=weixuan@iastate.edu
-#SBATCH --mail-type=ALL
-#SBATCH --output="job.n1149.%J.out"
-#SBATCH --job-name="pan_n1149"
 #SBATCH --array=1-13
 
 seq=$(printf %02d ${SLURM_ARRAY_TASK_ID})
@@ -604,4 +592,11 @@ cd $output/n579vcf
 module load parallel/20220522-sxcww47
 parallel bgzip -f {} ::: n579.*$seq.bi.maf001.recode.vcf
 parallel tabix {} ::: n579.*$seq.bi.maf001.recode.vcf.gz
+```
+```
+module load  picard/2.26.2-ufzi2of
+
+picard GatherVcfs \
+$(for vcf in n419*.vcf.gz; do echo -I "$vcf"; done) \
+-O n419.bi.maf001.vcf.gz
 ```
